@@ -134,10 +134,7 @@ public class SosGuardService extends Service {
     }
 
     private void fire() {
-        try {
-            Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
-            if (v != null) { if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(80, 120)); else v.vibrate(80); }
-        } catch (Exception e) {}
+        // Full SOS for the circle, completely silent here: no vibration, no sound, nothing on screen.
         startAudio(-1);
         net.submit(() -> {
             long id = insertSos();

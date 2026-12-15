@@ -2330,9 +2330,10 @@ window.Backend = (function () {
   /* ---------- emergency mode ---------- */
   var watchId = null, logTimer = null, wakeLock = null, firstFix = false, waIdx = 0, points = [], sosStart = 0, pillTimer = null;
   function tickPill() { var s = Math.max(0, Math.floor((Date.now() - sosStart) / 1000)); $("sosPillTime").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  var silentNow = false;
   function setStatus() {
     var s = $("status"); s.textContent = active ? "Tracking active" : "Ready"; s.classList.toggle("is-active", active);
-    $("sosPill").hidden = !active; $("sos").classList.toggle("is-active", active);
+    $("sosPill").hidden = !active || silentNow; $("sos").classList.toggle("is-active", active);
     $("sosLabel").textContent = "SOS";
     $("sos").setAttribute("aria-label", active ? "SOS active: show tracking details" : "SOS: send emergency alert. Drag to move.");
     clearInterval(pillTimer); pillTimer = null;
@@ -2369,7 +2370,7 @@ window.Backend = (function () {
   async function lockScreen() {
     try { if ("wakeLock" in navigator && active && document.visibilityState === "visible") { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", function () { wakeLock = null; }); } } catch (e) {}
   }
-  document.addEventListener("visibilitychange", function () { if (active && !wakeLock && document.visibilityState === "visible") lockScreen(); });
+  document.addEventListener("visibilitychange", function () { if (active && !silentNow && !wakeLock && document.visibilityState === "visible") lockScreen(); });
   function battery() {
     try {
       if (!navigator.getBattery) { $("emBatt").textContent = "Not available"; return; }
@@ -2385,8 +2386,9 @@ window.Backend = (function () {
     active = true; firstFix = false; waIdx = 0; points = [];
     $("log").innerHTML = "<li>Waiting for first GPS fix…</li>";
     sosStart = Date.now(); follow = true;
-    $("emergency").hidden = false; if (!silent) showSOS();
-    setStatus(); updateWaLabel(); renderInterval(); battery(); lockScreen();
+    silentNow = silent;
+    if (!silent) { $("emergency").hidden = false; showSOS(); } /* silent SOS: nothing on this phone's screen; tap SOS to see it and stop with PIN */
+    setStatus(); updateWaLabel(); renderInterval(); battery(); if (!silent) lockScreen();
     trackPts = []; if (map) map.track([]);
     if (last) { renderEm(); recenter(); }
     if (!navigator.geolocation) { geoBlocked(true); toast("Location unavailable on this device — use Share or Call emergency"); }
@@ -3338,7 +3340,7 @@ window.Backend = (function () {
     else if (ev.type === "buzz") { buzzAlert(); KT.toast("I love you ❤️ " + (ev.from && ev.from.name ? ev.from.name : at(ev.from)) + " buzzed you"); }
     else if (ev.type === "auth") onAuthEv(ev);
     else if (ev.type === "sos") {
-      if (ev.active) { vib([600, 200, 600, 200, 600]); KT.toast("🚨 " + at(ev.member) + " sent an SOS"); }
+      if (ev.active) { vib([600, 200, 600, 200, 600]); KT.toast("🚨 " + at(ev.member) + " sent an SOS"); showSosAlert(ev.member); }
       else KT.toast(at(ev.member) + " is safe now");
     }
     else if (ev.type === "theft") { showTheftAlert(ev.ev); }
@@ -3568,6 +3570,13 @@ window.Backend = (function () {
       (m.phone ? "<a class='x-btn x-btn--small' href='tel:" + esc(m.phone) + "'>Call</a>" : "") + "<button class='x-btn x-btn--small' type='button' data-ta='close'>Close</button></div>";
     el.dataset.uid = m.id; el.hidden = false; vib([600, 200, 600, 200, 600]);
   }
+  /* full SOS alert for the circle (same for loud and silent SOS) */
+  function showSosAlert(m) {
+    var el = $("theftAlert"); if (!el.hidden && el.dataset.kind === "audio" && el.dataset.uid === m.id) return;
+    el.innerHTML = "<h3>🚨 " + esc(m.name || at(m)) + " sent an SOS</h3><p>They need help now. Their live location is on the map" + (m.lat != null ? "" : " as soon as their phone sends it") + ", and sound from their phone will appear here.</p>" +
+      "<div class='x-actions'>" + (m.lat != null ? "<button class='x-btn x-btn--small x-btn--primary' type='button' data-ta='map'>Show live location</button>" : "") + (m.phone ? "<a class='x-btn x-btn--small' href='tel:" + esc(m.phone) + "'>Call</a>" : "") + "<a class='x-btn x-btn--small' href='tel:999'>Call police 999</a><button class='x-btn x-btn--small' type='button' data-ta='close'>Close</button></div>";
+    el.dataset.uid = m.id; el.dataset.kind = "sos"; el.hidden = false;
+  }
   async function showSosAudio(m, path) {
     var el = $("theftAlert"), paths = [path], live = /\/sos\d+\/\d+\.m4a$/.test(path);
     if (live) { try { var dir = path.slice(0, path.lastIndexOf("/")); var ls = await B.audioList(dir); if (ls.length) paths = ls; } catch (e) {} }
@@ -3575,7 +3584,7 @@ window.Backend = (function () {
     var players = urls.map(function (u, i) { return u ? "<p class='fineprint' style='margin:8px 0 2px'>Part " + (i + 1) + (live ? " · " + (i * 20) + "–" + (i * 20 + 20) + " s" : "") + "</p><audio controls preload='none' src='" + esc(u) + "' style='width:100%'></audio>" : ""; }).join("");
     el.innerHTML = "<h3>🎙️ SOS recording from " + esc(m.name || at(m)) + "</h3><p>" + (live ? "Live sound from their phone, in 20-second parts. New parts appear while their SOS is on." : "30 seconds of sound from their phone when they sent a silent SOS.") + "</p>" + (players || "<p>Couldn't load the recording.</p>") +
       "<div class='x-actions'>" + (m.lat != null ? "<button class='x-btn x-btn--small x-btn--primary' type='button' data-ta='map'>Show on map</button>" : "") + (m.phone ? "<a class='x-btn x-btn--small' href='tel:" + esc(m.phone) + "'>Call</a>" : "") + "<button class='x-btn x-btn--small' type='button' data-ta='close'>Close</button></div>";
-    el.dataset.uid = m.id; el.hidden = false;
+    el.dataset.uid = m.id; el.dataset.kind = "audio"; el.hidden = false;
   }
 
   /* ================= THEFT PROTECTION =================
@@ -3655,12 +3664,10 @@ window.Backend = (function () {
   /* the native protection service already created the SOS row (and is recording); show it here */
   window.KTnativeSOS = function (id) {
     if (window.KStore.get("powerSosOn", true) === false) return;
-    showLock();
     if (!KT.isActive()) KT.emergency({ silent: true, reason: "Power button SOS", existingId: id }); else B.sosId = B.sosId || id;
   };
   window.KTpowerSOS = function () {
     if (window.KStore.get("powerSosOn", true) === false) return;
-    showLock();
     if (!KT.isActive()) KT.emergency({ silent: true, reason: "Power button SOS" });
   };
 
