@@ -794,7 +794,7 @@
           <div class="x-card" id="safetyCard">
             <h2>Safety sensors</h2>
             <div class="kt-switchrow"><div><b>Fall and crash detection</b><p class="fineprint" style="margin:2px 0 0">A hard fall or crash asks "Are you OK?". No answer in 30 seconds sends an SOS.</p></div><button class="kt-switch" id="fallToggle" type="button" role="switch" aria-checked="true" aria-label="Fall and crash detection"><i></i></button></div>
-            <div class="kt-switchrow" style="margin-top:12px"><div><b>Power button SOS</b><p class="fineprint" style="margin:2px 0 0">Press the power button 3 times quickly. Blackhalt sends a silent SOS and locks with the Blackhalt screen. Works while Blackhalt is running, even in the background.</p></div><button class="kt-switch" id="powerToggle" type="button" role="switch" aria-checked="true" aria-label="Power button SOS"><i></i></button></div>
+            <div class="kt-switchrow" style="margin-top:12px"><div><b>Power button SOS</b><p class="fineprint" style="margin:2px 0 0">Press the power button 3 times quickly, even with the phone locked. Blackhalt sends a silent SOS, records sound and sends it to your circle until you stop it with your PIN.</p></div><button class="kt-switch" id="powerToggle" type="button" role="switch" aria-checked="true" aria-label="Power button SOS"><i></i></button></div>
             <div class="kt-switchrow" style="margin-top:12px"><div><b>Hidden SOS</b><p class="fineprint" style="margin:2px 0 0">Shake the phone hard 4 times, or press volume down 5 times fast while Blackhalt is open. It sends a silent SOS and records 30 seconds of sound for your circle.</p></div><button class="kt-switch" id="shakeToggle" type="button" role="switch" aria-checked="false" aria-label="Hidden SOS"><i></i></button></div>
           </div>
           <div class="x-card" id="theftCard">
@@ -1539,7 +1539,7 @@ window.Backend = (function () {
       await Sb.loadLib();
       /* PKCE, and no automatic URL parsing: our own ?code=XXXXXX invite links would clash with it */
       Sb.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: "pkce" } });
-      Sb.client.auth.onAuthStateChange(function (ev, s) { setTimeout(function () { Sb.onAuth(ev, s); }, 0); });
+      Sb.client.auth.onAuthStateChange(function (ev, s) { setTimeout(function () { Sb.onAuth(ev, s); }, 0); try { window.KTguardSession && window.KTguardSession(s); } catch (e) {} });
       if (NATIVE) Sb.nativeHooks();
       await Sb.handleUrl(location.href, true);
       var sess = (await Sb.client.auth.getSession()).data.session;
@@ -1764,6 +1764,7 @@ window.Backend = (function () {
     if (up.error) throw up.error;
     var r = await Sb.client.from("sos_events").update({ audio_path: path }).eq("id", B.sosId); if (r.error) throw r.error;
   };
+  B.audioList = async function (dir) { if (!Sb.client) return []; var r = await Sb.client.storage.from("sos-audio").list(dir, { limit: 100, sortBy: { column: "name", order: "asc" } }); return (r.data || []).filter(function (f) { return /\.m4a$/.test(f.name); }).map(function (f) { return dir + "/" + f.name; }); };
   B.audioUrl = async function (path) { if (!path) return null; var r = await Sb.client.storage.from("sos-audio").createSignedUrl(path, 3600); return r.data ? r.data.signedUrl : null; };
   /* walk me home */
   B.walks = {};
@@ -2392,7 +2393,7 @@ window.Backend = (function () {
     else { try { watchId = navigator.geolocation.watchPosition(onFix, onGeoErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }); } catch (e) { geoBlocked(true); } }
     startLogTimer();
     if (!silent && navigator.vibrate) try { navigator.vibrate([300, 100, 300]); } catch (e) {}
-    try { document.dispatchEvent(new CustomEvent("kt:sos", { detail: { active: true, silent: silent, reason: (opts && opts.reason) || null } })); } catch (e) {}
+    try { document.dispatchEvent(new CustomEvent("kt:sos", { detail: { active: true, silent: silent, reason: (opts && opts.reason) || null, existingId: (opts && opts.existingId) || null } })); } catch (e) {}
   }
   function stopEmergency() {
     active = false;
@@ -3434,9 +3435,21 @@ window.Backend = (function () {
   });
   $("powerToggle").addEventListener("click", function () {
     var on = window.KStore.get("powerSosOn", true) !== false;
-    if (on) { KT.askPin(function () { window.KStore.set("powerSosOn", false); renderSafety(); }, "Enter your PIN to turn off power button SOS", "bg"); return; }
-    window.KStore.set("powerSosOn", true); renderSafety();
+    if (on) { KT.askPin(function () { window.KStore.set("powerSosOn", false); renderSafety(); var N = nativeGuard(); if (N) N.guardStop().catch(function () {}); }, "Enter your PIN to turn off power button SOS", "bg"); return; }
+    window.KStore.set("powerSosOn", true); renderSafety(); startGuard(true);
   });
+  function nativeGuard() { var N = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.KwataNative; return N && N.guardStart ? N : null; }
+  var guardAsked = false;
+  window.KTguardSession = function (sess) {
+    var N = nativeGuard(); if (!N) return;
+    var on = window.KStore.get("powerSosOn", true) !== false;
+    N.guardSession({ url: SUPABASE_URL, key: SUPABASE_ANON_KEY, token: sess ? sess.access_token : "", uid: sess && sess.user ? sess.user.id : "", powerOn: on }).catch(function () {});
+    if (sess && on && !guardAsked && document.visibilityState === "visible") { guardAsked = true; startGuard(false); }
+  };
+  async function startGuard(loud) {
+    var N = nativeGuard(); if (!N) return;
+    try { var r = await N.guardStart(); if (r && r.mic === false) KT.toast("Allow the microphone so a silent SOS can record sound for your circle"); else if (loud) KT.toast("Power button SOS is on"); } catch (e) {}
+  }
   function renderSafety() { $("powerToggle").setAttribute("aria-checked", String(window.KStore.get("powerSosOn", true) !== false)); $("fallToggle").setAttribute("aria-checked", String(fallOn())); $("shakeToggle").setAttribute("aria-checked", String(shakeOn())); }
   async function recordSosAudio(online) {
     try {
@@ -3556,8 +3569,11 @@ window.Backend = (function () {
     el.dataset.uid = m.id; el.hidden = false; vib([600, 200, 600, 200, 600]);
   }
   async function showSosAudio(m, path) {
-    var el = $("theftAlert"), u = await B.audioUrl(path);
-    el.innerHTML = "<h3>🎙️ SOS recording from " + esc(m.name || at(m)) + "</h3><p>30 seconds of sound from their phone when they sent a silent SOS.</p>" + (u ? "<audio controls preload='auto' src='" + esc(u) + "' style='width:100%'></audio>" : "<p>Couldn't load the recording.</p>") +
+    var el = $("theftAlert"), paths = [path], live = /\/sos\d+\/\d+\.m4a$/.test(path);
+    if (live) { try { var dir = path.slice(0, path.lastIndexOf("/")); var ls = await B.audioList(dir); if (ls.length) paths = ls; } catch (e) {} }
+    var urls = await Promise.all(paths.map(function (p) { return B.audioUrl(p); }));
+    var players = urls.map(function (u, i) { return u ? "<p class='fineprint' style='margin:8px 0 2px'>Part " + (i + 1) + (live ? " · " + (i * 20) + "–" + (i * 20 + 20) + " s" : "") + "</p><audio controls preload='none' src='" + esc(u) + "' style='width:100%'></audio>" : ""; }).join("");
+    el.innerHTML = "<h3>🎙️ SOS recording from " + esc(m.name || at(m)) + "</h3><p>" + (live ? "Live sound from their phone, in 20-second parts. New parts appear while their SOS is on." : "30 seconds of sound from their phone when they sent a silent SOS.") + "</p>" + (players || "<p>Couldn't load the recording.</p>") +
       "<div class='x-actions'>" + (m.lat != null ? "<button class='x-btn x-btn--small x-btn--primary' type='button' data-ta='map'>Show on map</button>" : "") + (m.phone ? "<a class='x-btn x-btn--small' href='tel:" + esc(m.phone) + "'>Call</a>" : "") + "<button class='x-btn x-btn--small' type='button' data-ta='close'>Close</button></div>";
     el.dataset.uid = m.id; el.hidden = false;
   }
@@ -3636,6 +3652,12 @@ window.Backend = (function () {
   });
   if (window.KStore.get("locked", false)) showLock();
   /* Power button x3 (native screen on/off counter): silent SOS + Blackhalt lock screen */
+  /* the native protection service already created the SOS row (and is recording); show it here */
+  window.KTnativeSOS = function (id) {
+    if (window.KStore.get("powerSosOn", true) === false) return;
+    showLock();
+    if (!KT.isActive()) KT.emergency({ silent: true, reason: "Power button SOS", existingId: id }); else B.sosId = B.sosId || id;
+  };
   window.KTpowerSOS = function () {
     if (window.KStore.get("powerSosOn", true) === false) return;
     showLock();
@@ -3788,9 +3810,15 @@ window.Backend = (function () {
   document.addEventListener("kt:sos", async function (e) {
     var p = KT.last();
     if (e.detail.active) { smsSent = false; if (pausedUntil() != null) { window.KStore.set("pausedUntil", null); renderPause(); } }
+    if (e.detail.active && e.detail.existingId) { B.sosId = e.detail.existingId; return; } /* row already made by the native protection service, which is recording */
+    if (!e.detail.active) { try { var NN = nativeGuard(); if (NN) NN.stopSosAudio(); } catch (x) {} }
     var ok = (navigator.onLine !== false && !B.offline) ? await B.sendSOS(e.detail.active, p ? { lat: p.lat, lng: p.lng, accuracy: p.acc, battery: batt ? Math.round(batt.level * 100) : null } : null, e.detail) : (B.sendSOS(e.detail.active, null), false);
     if (e.detail.active && !ok) sosSms();
-    if (e.detail.active && e.detail.silent) recordSosAudio(ok);
+    if (e.detail.active && e.detail.silent) {
+      var NG = nativeGuard(), usedNative = false;
+      if (NG) { try { var r = await NG.startSosAudio({ sosId: B.sosId || -1 }); usedNative = !!(r && r.native); } catch (x) {} }
+      if (!usedNative) recordSosAudio(ok);
+    }
   });
   document.addEventListener("kt:screen", function (e) {
     if (e.detail === "people") renderInvite();

@@ -45,9 +45,19 @@ public class MainActivity extends BridgeActivity {
     private final long[] scrTimes = new long[3];
     private int scrIdx = 0;
     private BroadcastReceiver screenRx;
+    static volatile MainActivity live;
+    static volatile String queuedJs = null;
+
+    /** Runs JS in the web app if it is loaded; otherwise keeps it until the app next opens. */
+    static void eval(String js, long sosId) {
+        MainActivity a = live;
+        if (a != null && a.pageLoaded) a.runJs(js);
+        else queuedJs = js;
+    }
     private void watchPowerButton() {
         screenRx = new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
+                if (SosGuardService.running()) return; // the protection service handles it (and records)
                 long now = SystemClock.elapsedRealtime();
                 scrTimes[scrIdx % 3] = now; scrIdx++;
                 if (scrIdx >= 3 && now - scrTimes[scrIdx % 3] < 2500) {
@@ -62,8 +72,20 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        // Restart protection while we are on screen (Android 14 only allows starting a microphone service from the foreground).
+        try {
+            if (SosGuardService.prefs(this).getBoolean("enabled", false) && !SosGuardService.running()
+                && androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED)
+                androidx.core.content.ContextCompat.startForegroundService(this, new Intent(this, SosGuardService.class));
+        } catch (Exception e) {}
+    }
+
+    @Override
     public void onDestroy() {
         try { if (screenRx != null) getApplicationContext().unregisterReceiver(screenRx); } catch (Exception e) {}
+        if (live == this) live = null;
         super.onDestroy();
     }
 
@@ -95,6 +117,7 @@ public class MainActivity extends BridgeActivity {
                 @Override
                 public void onPageLoaded(WebView webView) {
                     pageLoaded = true;
+                    if (queuedJs != null) { final String q = queuedJs; queuedJs = null; runJs("setTimeout(function(){" + q + "},1500)"); }
                     if (pendingJs != null) { runJs(pendingJs); pendingJs = null; }
                     if (pendingSos) {
                         pendingSos = false;
@@ -104,6 +127,7 @@ public class MainActivity extends BridgeActivity {
             });
         }
         created = true;
+        live = this;
         watchPowerButton();
     }
 
@@ -129,7 +153,7 @@ public class MainActivity extends BridgeActivity {
         return "(function k(n){try{if(window." + fn + "){window." + fn + "();return;}}catch(e){}if(n<50)setTimeout(function(){k(n+1);},200);})(0);";
     }
 
-    private void runJs(final String js) {
+    void runJs(final String js) {
         final Bridge b = getBridge();
         if (b == null || b.getWebView() == null || js == null) return;
         final WebView wv = b.getWebView();

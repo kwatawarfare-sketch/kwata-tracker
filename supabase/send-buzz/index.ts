@@ -1,4 +1,4 @@
-// Blackhalt Family Safety: push an "I love you" alert to everyone who gets a Buzz.
+// Blackhalt Safety: push an "I love you" alert to everyone who gets a Buzz.
 // Triggered by Database Webhooks on INSERT into public.buzzes and public.theft_events.
 // Secret needed: FCM_SERVICE_ACCOUNT (the Firebase service account JSON).
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -128,9 +128,11 @@ Deno.serve(async (req) => {
       const where = rec.lat != null ? ` Location ${Number(rec.lat).toFixed(5)}, ${Number(rec.lng).toFixed(5)}.` : "";
       const isAudio = body.type === "UPDATE";
       if (isAudio && !rec.audio_path) return json({ sent: 0 });
+      if (isAudio && body.old_record && body.old_record.audio_path) return json({ sent: 0 }); // live recording: push once, for the first part
+      if (!isAudio && body.type === "UPDATE") return json({ sent: 0 });
       const access = await googleToken(sa);
       const sent = await push(sb, sa, access, await circleOf(rec.user_id), isAudio ? "🎙️ SOS recording from " + who : "🚨 " + who + " sent an SOS",
-        isAudio ? "A 30-second recording from " + who + "'s phone is ready. Open Blackhalt to listen." : (rec.reason ? rec.reason + ". " : "") + "Open Blackhalt to see where they are." + where,
+        isAudio ? "Live sound from " + who + "'s phone is coming in. Open Blackhalt to listen." : (rec.reason ? rec.reason + ". " : "") + "Open Blackhalt to see where they are." + where,
         { type: "sos", user_id: String(rec.user_id) }, "kwata_sos");
       return json({ sent });
     }

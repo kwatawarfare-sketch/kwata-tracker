@@ -36,7 +36,8 @@ import java.util.ArrayList;
     permissions = {
         @Permission(alias = "sms", strings = { Manifest.permission.SEND_SMS }),
         @Permission(alias = "bg", strings = { Manifest.permission.ACCESS_BACKGROUND_LOCATION }),
-        @Permission(alias = "phone", strings = { Manifest.permission.READ_PHONE_STATE })
+        @Permission(alias = "phone", strings = { Manifest.permission.READ_PHONE_STATE }),
+        @Permission(alias = "mic", strings = { Manifest.permission.RECORD_AUDIO })
     }
 )
 public class KwataNativePlugin extends Plugin {
@@ -171,5 +172,59 @@ public class KwataNativePlugin extends Plugin {
     private void phonePermCallback(PluginCall call) {
         if (getPermissionState("phone") == PermissionState.GRANTED) call.resolve();
         else call.reject("denied");
+    }
+
+    /* ---------- Blackhalt protection service (power x3 SOS + recording) ---------- */
+    @PluginMethod
+    public void guardSession(PluginCall call) {
+        android.content.SharedPreferences.Editor e = SosGuardService.prefs(getContext()).edit();
+        for (String k : new String[] { "url", "key", "token", "uid" }) { String v = call.getString(k); if (v != null) e.putString(k, v); }
+        if (call.hasOption("powerOn")) e.putBoolean("power_on", Boolean.TRUE.equals(call.getBoolean("powerOn")));
+        e.apply(); call.resolve();
+    }
+
+    @PluginMethod
+    public void guardStart(PluginCall call) {
+        if (getPermissionState("mic") != PermissionState.GRANTED) { requestPermissionForAlias("mic", call, "micPermCallback"); return; }
+        doGuardStart(call);
+    }
+
+    @PermissionCallback
+    private void micPermCallback(PluginCall call) {
+        if (getPermissionState("mic") == PermissionState.GRANTED) doGuardStart(call);
+        else { JSObject r = new JSObject(); r.put("running", false); r.put("mic", false); call.resolve(r); }
+    }
+
+    private void doGuardStart(PluginCall call) {
+        SosGuardService.prefs(getContext()).edit().putBoolean("enabled", true).putBoolean("power_on", true).apply();
+        try { ContextCompat.startForegroundService(getContext(), new Intent(getContext(), SosGuardService.class)); } catch (Exception e) {}
+        JSObject r = new JSObject(); r.put("running", true); r.put("mic", true); call.resolve(r);
+    }
+
+    @PluginMethod
+    public void guardStop(PluginCall call) {
+        SosGuardService.prefs(getContext()).edit().putBoolean("enabled", false).putBoolean("power_on", false).apply();
+        try { getContext().startService(new Intent(getContext(), SosGuardService.class).setAction("stop")); } catch (Exception e) {}
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void guardStatus(PluginCall call) {
+        JSObject r = new JSObject(); r.put("running", SosGuardService.running()); r.put("recording", SosGuardService.recording());
+        r.put("mic", getPermissionState("mic") == PermissionState.GRANTED); call.resolve(r);
+    }
+
+    @PluginMethod
+    public void startSosAudio(PluginCall call) {
+        long id = call.getLong("sosId", -1L);
+        if (!SosGuardService.running()) { JSObject r = new JSObject(); r.put("native", false); call.resolve(r); return; }
+        try { getContext().startService(new Intent(getContext(), SosGuardService.class).setAction("audio_start").putExtra("sos_id", id)); } catch (Exception e) {}
+        JSObject r = new JSObject(); r.put("native", true); call.resolve(r);
+    }
+
+    @PluginMethod
+    public void stopSosAudio(PluginCall call) {
+        if (SosGuardService.running()) try { getContext().startService(new Intent(getContext(), SosGuardService.class).setAction("audio_stop")); } catch (Exception e) {}
+        call.resolve();
     }
 }
