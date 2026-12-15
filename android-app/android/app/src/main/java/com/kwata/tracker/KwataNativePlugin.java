@@ -178,7 +178,8 @@ public class KwataNativePlugin extends Plugin {
     @PluginMethod
     public void guardSession(PluginCall call) {
         android.content.SharedPreferences.Editor e = SosGuardService.prefs(getContext()).edit();
-        for (String k : new String[] { "url", "key", "token", "uid" }) { String v = call.getString(k); if (v != null) e.putString(k, v); }
+        for (String k : new String[] { "url", "key", "uid", "secret", "name", "sms_numbers" }) { String v = call.getString(k); if (v != null) e.putString(k, v); }
+        if (call.hasOption("presses")) e.putInt("presses", call.getInt("presses", 3));
         if (call.hasOption("powerOn")) e.putBoolean("power_on", Boolean.TRUE.equals(call.getBoolean("powerOn")));
         e.apply(); call.resolve();
     }
@@ -202,6 +203,15 @@ public class KwataNativePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void requestSmsPerm(PluginCall call) {
+        if (getPermissionState("sms") == PermissionState.GRANTED) { call.resolve(); return; }
+        requestPermissionForAlias("sms", call, "smsOnlyCallback");
+    }
+
+    @PermissionCallback
+    private void smsOnlyCallback(PluginCall call) { call.resolve(); }
+
+    @PluginMethod
     public void guardStop(PluginCall call) {
         SosGuardService.prefs(getContext()).edit().putBoolean("enabled", false).putBoolean("power_on", false).apply();
         try { getContext().startService(new Intent(getContext(), SosGuardService.class).setAction("stop")); } catch (Exception e) {}
@@ -211,7 +221,12 @@ public class KwataNativePlugin extends Plugin {
     @PluginMethod
     public void guardStatus(PluginCall call) {
         JSObject r = new JSObject(); r.put("running", SosGuardService.running()); r.put("recording", SosGuardService.recording());
-        r.put("mic", getPermissionState("mic") == PermissionState.GRANTED); call.resolve(r);
+        r.put("mic", getPermissionState("mic") == PermissionState.GRANTED);
+        android.content.SharedPreferences p = SosGuardService.prefs(getContext());
+        r.put("hasKeyFor", p.getString("secret", null) != null ? p.getString("uid", "") : "");
+        PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+        r.put("batteryFree", Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(getContext().getPackageName()));
+        call.resolve(r);
     }
 
     @PluginMethod

@@ -3441,16 +3441,36 @@ window.Backend = (function () {
     window.KStore.set("powerSosOn", true); renderSafety(); startGuard(true);
   });
   function nativeGuard() { var N = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.KwataNative; return N && N.guardStart ? N : null; }
-  var guardAsked = false;
-  window.KTguardSession = function (sess) {
+  var guardAsked = false, guardSess = null, keyBusy = false;
+  window.KTguardSession = function (sess) { guardSess = sess; syncGuard(); };
+  async function syncGuard() {
     var N = nativeGuard(); if (!N) return;
+    var sess = guardSess, uid = sess && sess.user ? sess.user.id : "";
     var on = window.KStore.get("powerSosOn", true) !== false;
-    N.guardSession({ url: SUPABASE_URL, key: SUPABASE_ANON_KEY, token: sess ? sess.access_token : "", uid: sess && sess.user ? sess.user.id : "", powerOn: on }).catch(function () {});
-    if (sess && on && !guardAsked && document.visibilityState === "visible") { guardAsked = true; startGuard(false); }
-  };
+    var who = (B.me && (B.me.name || (B.me.username ? "@" + B.me.username : ""))) || "A Blackhalt user";
+    try { N.guardSession({ url: SUPABASE_URL, key: SUPABASE_ANON_KEY, uid: uid, name: who, sms_numbers: sosNumbers().join(","), presses: window.KStore.get("sosPresses", 3), powerOn: on }); } catch (e) {}
+    if (!sess || !uid) return;
+    try {
+      var st = await N.guardStatus();
+      if (st.hasKeyFor !== uid && !keyBusy) { /* device key: lets the background service raise an SOS without a login token */
+        keyBusy = true;
+        var r = await fetch(SUPABASE_URL + "/functions/v1/sos-device?action=register", { method: "POST", headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + sess.access_token, "Content-Type": "application/json" }, body: "{}" });
+        var j = await r.json(); if (j && j.secret) await N.guardSession({ secret: j.secret, uid: j.uid }); keyBusy = false;
+      }
+    } catch (e) { keyBusy = false; }
+    if (on && !guardAsked && document.visibilityState === "visible") { guardAsked = true; startGuard(false); }
+  }
+  setInterval(syncGuard, 60000);
   async function startGuard(loud) {
     var N = nativeGuard(); if (!N) return;
-    try { var r = await N.guardStart(); if (r && r.mic === false) KT.toast("Allow the microphone so a silent SOS can record sound for your circle"); else if (loud) KT.toast("Power button SOS is on"); } catch (e) {}
+    try {
+      var r = await N.guardStart();
+      if (r && r.mic === false) KT.toast("Allow the microphone so a silent SOS can record sound for your circle");
+      else if (loud) KT.toast("Power button SOS is on");
+      if (sosNumbers().length) await N.requestSmsPerm().catch(function () {});
+      var st = await N.guardStatus();
+      if (st && st.batteryFree === false && !window.KStore.get("askedBattery", false)) { window.KStore.set("askedBattery", true); N.ignoreBattery().catch(function () {}); }
+    } catch (e) {}
   }
   function renderSafety() { $("powerToggle").setAttribute("aria-checked", String(window.KStore.get("powerSosOn", true) !== false)); $("fallToggle").setAttribute("aria-checked", String(fallOn())); $("shakeToggle").setAttribute("aria-checked", String(shakeOn())); }
   async function recordSosAudio(online) {
