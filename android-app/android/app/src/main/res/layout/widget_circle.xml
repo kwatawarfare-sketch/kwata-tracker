@@ -10,7 +10,7 @@
         <ImageView android:layout_width="22dp" android:layout_height="22dp"
             android:src="@mipmap/ic_launcher_round" android:contentDescription="@null" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:layout_marginStart="8dp" android:text="Kwata" android:textColor="#FFFFFF"
+            android:layout_marginStart="8dp" android:text="Blackhalt" android:textColor="#FFFFFF"
             android:textSize="15sp" android:textStyle="bold" />
         <ImageView android:id="@+id/w_dot" android:layout_width="8dp" android:layout_height="8dp"
             android:src="@drawable/widget_dot" android:contentDescription="@null" />

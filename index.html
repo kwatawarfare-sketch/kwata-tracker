@@ -3,14 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-    <title>Kwata Tracker</title>
+    <title>Blackhalt Safety</title>
+    <meta name="description" content="Blackhalt Safety, the family safety app: counter kidnapping and counter human trafficking. By Blackhalt, a Motswana Intelligence defence division." />
     <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1d1d1f" media="(prefers-color-scheme: dark)" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Kwata Tracker" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 8 13v17c0 15 10 26 24 30 14-4 24-15 24-30V13L32 4z' fill='%23e5252b'/%3E%3Cpath d='M32 18v18M32 42v4' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <meta name="apple-mobile-web-app-title" content="Blackhalt" />
+    <link rel="icon" type="image/svg+xml" href="assets/brand/blackhalt-emblem.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/icon-192.png" />
+    <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -21,7 +24,7 @@
     <link rel="stylesheet" href="hark-hero.css" />
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
     <style>
-      /* Kwata Tracker: a full-screen, Find My style app. Everything sits over one map. */
+      /* Blackhalt Safety: a full-screen, Find My style app. Everything sits over one map. */
       :root { --x-blue: #0a84ff; --sheet-vis: 180px; --sheet-hidden: 0px; --x-dur-sheet: 380ms; }
       html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
       body { position: fixed; inset: 0; width: 100%; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
@@ -408,7 +411,7 @@
       .kt-story__ring { position: relative; width: 66px; height: 66px; border-radius: 50%; padding: 2.5px; background: conic-gradient(from 210deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75); transition: transform 180ms var(--x-spring, ease); }
       .kt-story:active .kt-story__ring { transform: scale(0.93); }
       .kt-story__ring.is-me { background: linear-gradient(135deg, #4aa3ff, #0a6cff); }
-      .kt-story__ring.is-sos { background: conic-gradient(#ff3b30, #ff8a80, #ff3b30); animation: kt-spin 1.4s linear infinite; }
+      .kt-story__ring.is-sos { background: conic-gradient(#FF5C00, #FF9A5C, #FF5C00); animation: kt-spin 1.4s linear infinite; }
       .kt-story__ring.is-walk { background: conic-gradient(from 0deg, #34c759, #a8f0b8, #34c759); }
       .kt-story__ring.is-old { background: var(--fill-tertiary, #ccc); }
       .kt-story__ring.is-add { background: none; border: 2px dashed color-mix(in srgb, var(--text-primary) 30%, transparent); padding: 0; }
@@ -437,6 +440,25 @@
       .kt-pause.is-paused { background: color-mix(in srgb, #ff9f0a 12%, var(--fill-primary-on, #fff)); }
       .kt-bgfix { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--stroke-primary, #ddd); }
       .kt-bgfix[hidden], .kt-pause__opts[hidden] { display: none; }
+      :root { --fill-system-red: #FF5C00; }
+      .kt-tagline { margin: 2px 0 0; font-size: 12px; letter-spacing: .02em; color: var(--text-secondary); }
+      .kt-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .kt-walk__search { display: flex; gap: 8px; margin-top: 10px; }
+      .kt-walk__search input { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--stroke-primary, #ddd); background: var(--fill-primary-on, #fff); color: var(--text-primary); font: inherit; }
+      .kt-walk__res { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+      .kt-walk__res button { width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--stroke-primary, #ddd); background: var(--fill-primary-on, #fff); color: var(--text-primary); font: inherit; cursor: pointer; }
+      .kt-walk__res small { display: block; color: var(--text-secondary); font-size: 12px; }
+      .kt-walk.is-on { background: linear-gradient(135deg, color-mix(in srgb, #0a84ff 14%, var(--fill-primary-on, #fff)), var(--fill-primary-on, #fff)); }
+      .kt-walk.is-late { background: color-mix(in srgb, #FF5C00 14%, var(--fill-primary-on, #fff)); }
+      .kt-walk__now { margin: 6px 0 10px; font-size: 15px; } .kt-walk__now b { font-size: 22px; display: block; }
+      .kt-places { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
+      .kt-places li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--text-primary) 5%, transparent); }
+      .kt-places small { color: var(--text-secondary); }
+      .kt-ok { position: fixed; inset: 0; z-index: 108; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: rgb(12 12 16 / 0.92); color: #fff; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+      .kt-ok[hidden] { display: none; }
+      .kt-ok h2 { margin: 0; font: 800 30px/1.1 var(--sans); } .kt-ok p { margin: 0; opacity: .8; }
+      .kt-ok__ring { width: 140px; height: 140px; border-radius: 50%; display: grid; place-items: center; border: 6px solid #ff453a; font: 800 54px/1 var(--sans); animation: kt-pulse 1s ease-in-out infinite; }
+      .kt-ok .x-btn { max-width: 340px; } .kt-ok__yes { background: #30d158; color: #04210f; border: 0; font-weight: 800; min-height: 58px; font-size: 18px; }
       .kt-lock { position: fixed; inset: 0; z-index: 105; display: grid; place-items: center; padding: calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px); background: radial-gradient(120% 80% at 50% 0%, #3a0d0d, #0b0b0f 70%); color: #fff; text-align: center; }
       .kt-lock[hidden] { display: none; }
       .kt-lock__in { max-width: 360px; display: grid; gap: 14px; justify-items: center; }
@@ -447,12 +469,12 @@
       .kt-lock .kt-lock__call { background: #30d158; color: #04210f; border: 0; font-weight: 700; }
       .kt-alert { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 12px); z-index: 104; max-width: 460px; margin: 0 auto; padding: 16px; border-radius: 22px; background: var(--fill-primary-on, #fff); box-shadow: 0 18px 50px rgb(0 0 0 / 0.35), 0 0 0 2px #ff453a; display: grid; gap: 10px; animation: kt-drop 260ms cubic-bezier(.2,.9,.3,1.2); }
       .kt-alert[hidden] { display: none; }
-      .kt-alert h3 { margin: 0; font: 800 18px/1.2 var(--sans); color: #ff3b30; }
+      .kt-alert h3 { margin: 0; font: 800 18px/1.2 var(--sans); color: #FF5C00; }
       .kt-alert p { margin: 0; font-size: 14.5px; line-height: 1.4; }
       .kt-alert img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 14px; background: #111; }
       .kt-alert .x-actions { display: flex; flex-wrap: wrap; gap: 8px; }
       @keyframes kt-drop { from { transform: translateY(-30px); opacity: 0; } }
-      .kt-stolen { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #ff3b30; color: #fff; font: 800 11px/1.4 var(--sans); letter-spacing: .04em; }
+      .kt-stolen { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #FF5C00; color: #fff; font: 800 11px/1.4 var(--sans); letter-spacing: .04em; }
       .x-float__theft { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
       .x-float__theft .kt-stolen { align-self: center; }
       #myTrail { margin-top: 10px; }
@@ -474,8 +496,8 @@
   <body>
     <div class="kt-auth" id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle" hidden>
       <div class="kt-auth__card">
-        <img class="kt-auth__logo" src="assets/kwata-logo.png" alt="Kwata" onerror="this.style.display='none'" />
-        <h1 id="authTitle">Kwata Tracker</h1>
+        <img class="kt-auth__logo" src="assets/brand/blackhalt-icon.png" alt="Blackhalt" onerror="this.style.display='none'" />
+        <h1 id="authTitle">Blackhalt Safety</h1>
         <p class="kt-auth__sub" id="authSub">Sign in to keep your circle safe on every device.</p>
         <div id="authMain">
           <button class="kt-auth__btn" type="button" id="authGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span id="authGoogleLbl">Continue with Google</span></button>
@@ -546,11 +568,11 @@
         <div class="x-float x-glass" id="float" role="region" aria-label="Details" hidden></div>
 
         <!-- draggable bottom sheet -->
-        <section class="x-sheet x-glass" id="sheet" aria-label="Kwata Tracker">
+        <section class="x-sheet x-glass" id="sheet" aria-label="Blackhalt Safety">
           <button class="x-sheet__grab" type="button" id="sheetGrab" aria-label="Resize panel"><span></span></button>
           <header class="x-sheet__head" id="sheetHead">
             <div class="x-sheet__title">
-              <h1>Kwata Tracker</h1>
+              <h1>Blackhalt</h1><p class="kt-tagline">Family safety app · Counter kidnapping · Counter human trafficking</p>
               <p class="x-status" id="status" role="status">Ready</p>
             </div>
             <p class="x-sheet__meta"><span class="kt-handle" id="meHandle"></span><span class="kt-mode">Connecting…</span></p>
@@ -602,7 +624,7 @@
                   <button type="button" data-mode="search" aria-pressed="false">Search</button>
                 </div>
                 <div id="addCodeWrap" class="x-form">
-                  <p>Give this code to a loved one. When they type it in their Kwata app, you're connected instantly.</p>
+                  <p>Give this code to a loved one. When they type it in their Blackhalt app, you're connected instantly.</p>
                   <p class="kt-code" id="myCode" aria-live="polite">······</p>
                   <div class="x-row"><button class="x-btn x-btn--small x-btn--primary" type="button" id="codeShare">Share code</button><button class="x-btn x-btn--small" type="button" id="codeCopy">Copy</button><button class="x-btn x-btn--small" type="button" id="codeNew">New code</button></div>
                   <div class="kt-qr" id="qrBox"></div>
@@ -623,6 +645,19 @@
 
             <!-- ME -->
             <div class="x-panel" id="panel-me" role="tabpanel" aria-labelledby="tab-me" hidden>
+              <div class="x-card kt-walk" id="walkCard">
+                <h2 style="margin:0">Walk Me Home</h2>
+                <div id="walkSetup">
+                  <p style="margin:4px 0 10px">Your circle follows you there. If you're not there 10 minutes after your ETA, they're alerted with your route.</p>
+                  <div class="kt-chips" id="walkPlaces"></div>
+                  <form id="walkSearch" class="kt-walk__search"><input id="walkQ" type="search" placeholder="Or search an address or place" autocomplete="off" /><button class="x-btn x-btn--small" type="submit">Search</button></form>
+                  <ul class="kt-walk__res" id="walkRes"></ul>
+                </div>
+                <div id="walkActive" hidden>
+                  <p class="kt-walk__now" id="walkNow"></p>
+                  <div class="x-actions"><button class="x-btn x-btn--small x-btn--primary" type="button" id="walkOk">I'm OK, +10 min</button><button class="x-btn x-btn--small" type="button" id="walkArrived">I've arrived</button><button class="x-btn x-btn--small" type="button" id="walkCancel">Cancel</button></div>
+                </div>
+              </div>
               <div class="x-card kt-pause" id="pauseCard">
                 <div class="kt-switchrow"><div><h2 style="margin:0">Location sharing</h2><p id="pauseState" style="margin:4px 0 0">On. Your circle can see where you are.</p></div>
                 <button class="x-btn x-btn--small" type="button" id="resumeBtn" hidden>Resume</button></div>
@@ -749,6 +784,19 @@
               <button class="x-btn x-btn--small" type="button" id="bgBattery">Stop battery saver killing it</button></div>
             </div>
           </div>
+          <div class="x-card" id="placesCard">
+            <h2>Places</h2>
+            <p>Your circle gets a notification when you arrive at or leave these places.</p>
+            <ul class="kt-places" id="placeList"></ul>
+            <p class="fineprint">Save where you are now as:</p>
+            <div class="kt-chips"><button class="x-btn x-btn--small" type="button" data-addplace="home">🏠 Home</button><button class="x-btn x-btn--small" type="button" data-addplace="school">🏫 School</button><button class="x-btn x-btn--small" type="button" data-addplace="work">💼 Work</button><button class="x-btn x-btn--small" type="button" data-addplace="other">📍 Other…</button></div>
+          </div>
+          <div class="x-card" id="safetyCard">
+            <h2>Safety sensors</h2>
+            <div class="kt-switchrow"><div><b>Fall and crash detection</b><p class="fineprint" style="margin:2px 0 0">A hard fall or crash asks "Are you OK?". No answer in 30 seconds sends an SOS.</p></div><button class="kt-switch" id="fallToggle" type="button" role="switch" aria-checked="true" aria-label="Fall and crash detection"><i></i></button></div>
+            <div class="kt-switchrow" style="margin-top:12px"><div><b>Power button SOS</b><p class="fineprint" style="margin:2px 0 0">Press the power button 3 times quickly. Blackhalt sends a silent SOS and locks with the Blackhalt screen. Works while Blackhalt is running, even in the background.</p></div><button class="kt-switch" id="powerToggle" type="button" role="switch" aria-checked="true" aria-label="Power button SOS"><i></i></button></div>
+            <div class="kt-switchrow" style="margin-top:12px"><div><b>Hidden SOS</b><p class="fineprint" style="margin:2px 0 0">Shake the phone hard 4 times, or press volume down 5 times fast while Blackhalt is open. It sends a silent SOS and records 30 seconds of sound for your circle.</p></div><button class="kt-switch" id="shakeToggle" type="button" role="switch" aria-checked="false" aria-label="Hidden SOS"><i></i></button></div>
+          </div>
           <div class="x-card" id="theftCard">
             <div class="kt-switchrow"><div><h2 style="margin:0">Theft protection</h2><p style="margin:4px 0 0">A wrong PIN, or someone trying to stop sharing, snaps a front-camera photo and sends it to your circle with your location and battery.</p></div>
             <button class="kt-switch" id="theftToggle" type="button" role="switch" aria-checked="true" aria-label="Theft protection"><i></i></button></div>
@@ -758,7 +806,7 @@
               <button class="x-btn x-btn--small" type="button" id="theftTest">Send a test alert</button>
               <button class="x-btn x-btn--small x-btn--red" type="button" id="markMine">My phone was stolen</button>
             </div>
-            <p class="fineprint" id="markMineHint">Use this from another phone or the web: sign in to Kwata there and tap it. Your stolen phone then logs its location every minute.</p>
+            <p class="fineprint" id="markMineHint">Use this from another phone or the web: sign in to Blackhalt there and tap it. Your stolen phone then logs its location every minute.</p>
             <div id="myTrail" hidden></div>
           </div>
           <div class="x-card" id="avCard">
@@ -770,7 +818,7 @@
           <div class="x-card">
             <h2>Profile</h2>
             <form id="sProfileForm" class="x-form" novalidate>
-              <label class="x-field">Username<input id="sUser" autocapitalize="none" placeholder="kwata" maxlength="21" /></label>
+              <label class="x-field">Username<input id="sUser" autocapitalize="none" placeholder="lesego" maxlength="21" /></label>
               <label class="x-field">Name<input id="sName" autocomplete="name" /></label>
               <label class="x-field">Phone, with country code<input id="sPhone" type="tel" inputmode="tel" value="+267" /></label>
               <p class="x-msg" id="sMsg"></p>
@@ -794,7 +842,7 @@
             <p>For real theft protection, also turn on Samsung Find My Mobile and Offline finding: Settings &gt; Security and privacy &gt; Lost device protection.</p>
             <p>Install this app to your home screen from Chrome's menu (Add to Home screen).</p>
           </div>
-          <p class="fineprint x-foot" id="madeBy">Kwata Tracker · Built by Kwata, an African defence company founded by Thuto Leseane.</p>
+          <p class="fineprint x-foot" id="madeBy">Blackhalt Safety · By Blackhalt, a Motswana Intelligence defence division.</p>
             </div>
           </div>
         </section>
@@ -816,12 +864,19 @@
     <div class="kt-lock" id="theftLock" role="dialog" aria-modal="true" aria-labelledby="lockTitle" hidden>
       <div class="kt-lock__in">
         <svg class="kt-lock__shield" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.6 8 11 4.6-1.4 8-6 8-11V5l-8-3zm0 6a2 2 0 0 1 2 2v1h.5a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5h.5v-1a2 2 0 0 1 2-2zm0 1a1 1 0 0 0-1 1v1h2v-1a1 1 0 0 0-1-1z"/></svg>
-        <h2 id="lockTitle">This phone is tracked by Kwata</h2>
+        <h2 id="lockTitle">This phone is tracked by Blackhalt</h2>
         <p>Its location, battery and a photo of whoever is holding it have been sent to the owner's circle.</p>
         <p class="kt-lock__found" id="lockFound"></p>
         <a class="x-btn x-btn--wide kt-lock__call" id="lockCall" hidden>Call the owner</a>
         <button class="x-btn x-btn--wide" type="button" id="lockOwner">I'm the owner</button>
       </div>
+    </div>
+    <div class="kt-ok" id="okModal" role="alertdialog" aria-modal="true" aria-labelledby="okTitle" hidden>
+      <div class="kt-ok__ring"><span id="okCount">30</span></div>
+      <h2 id="okTitle">Are you OK?</h2>
+      <p id="okWhy">It looks like you had a hard fall.</p>
+      <button class="x-btn x-btn--wide kt-ok__yes" type="button" id="okYes">I'm OK</button>
+      <button class="x-btn x-btn--wide x-btn--red" type="button" id="okSos">Send SOS now</button>
     </div>
     <div class="kt-alert" id="theftAlert" role="alertdialog" aria-modal="true" aria-labelledby="taTitle" hidden></div>
     <div class="x-pin" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinTitle" hidden>
@@ -849,7 +904,7 @@
     <!-- iOS-style top banner -->
     <div class="x-toast x-glass" id="toast" role="status" aria-live="polite" hidden>
       <span class="x-toast__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg></span>
-      <p class="x-toast__title"><b>Kwata Tracker</b><small>now</small></p>
+      <p class="x-toast__title"><b>Blackhalt Safety</b><small>now</small></p>
       <p class="x-toast__msg" id="toastMsg"></p>
     </div>
 
@@ -1004,7 +1059,7 @@
 var SUPABASE_URL = "https://otemiymlkjuakqpgalwg.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable_bjImYZEUvMV-mVHLRXf78A_Gl2_feaK";
 var SUPABASE_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-var COMPANY_NAME = "Kwata Enterprise";
+var COMPANY_NAME = "Blackhalt, a Motswana Intelligence defence division";
 var PUBLIC_URL = "https://kwatawarfare-sketch.github.io/kwata-tracker/";
 
 /* ================= shared storage ================= */
@@ -1209,7 +1264,7 @@ window.MapProvider = (function () {
       create: function (el, lat, lng, zoom) {
         var st = { sat: layerName() === "Satellite", three: window.KStore.get("map3d", false) === true, dark: isDark(),
           track: [], route: null, acc: null, radar: [], radarIdx: -1, symbolPaint: {} };
-        var red = "#ff3b30", blue = "#0a84ff"; /* literal colours: map engines cannot read light-dark() tokens */
+        var red = "#FF5C00", blue = "#0a84ff"; /* literal colours: map engines cannot read light-dark() tokens */
         el.textContent = "";
         var m = new maplibregl.Map({
           container: el, style: STYLE[st.dark ? "dark" : "light"], center: [lng, lat], zoom: zoom,
@@ -1340,7 +1395,7 @@ window.MapProvider = (function () {
       ok: function () { return typeof window.L !== "undefined"; },
       create: function (el, lat, lng, zoom) {
         el.textContent = ""; el.classList.add("is-leaflet");
-        var red = "#ff3b30", blue = "#0a84ff"; /* literal colours: map engines cannot read light-dark() tokens */
+        var red = "#FF5C00", blue = "#0a84ff"; /* literal colours: map engines cannot read light-dark() tokens */
         var m = L.map(el, { zoomControl: false, attributionControl: false, preferCanvas: true }).setView([lat, lng], zoom);
         L.control.attribution({ position: "bottomright", prefix: false }).addTo(m);
         var base = { "Street": L.tileLayer(TILES.street.url, TILES.street.opts), "Satellite": L.layerGroup([L.tileLayer(TILES.satellite.url, TILES.satellite.opts), L.tileLayer(TILES.roads.url, TILES.roads.opts), L.tileLayer(TILES.labels.url, TILES.labels.opts)]) };
@@ -1524,7 +1579,7 @@ window.Backend = (function () {
       window.KStore.set("pendingLink", false);
       if (err) {
         if (linking && /identity_already_exists|already/i.test(err + " " + desc)) {
-          B.emit({ type: "auth", state: "error", message: "That Google account already has a Kwata account. Signing you in to it. Your guest circle stays with the guest account." });
+          B.emit({ type: "auth", state: "error", message: "That Google account already has a Blackhalt account. Signing you in to it. Your guest circle stays with the guest account." });
           setTimeout(function () { B.signInGoogle().catch(function () {}); }, 2200);
         } else B.emit({ type: "auth", state: "error", message: (desc || err).replace(/\+/g, " ") });
         return true;
@@ -1550,7 +1605,7 @@ window.Backend = (function () {
       if (p.data) return;
       var md = user.user_metadata || {};
       var local = String(user.email || "").split("@")[0].split("+")[0].replace(/[._\-]+/g, " ").trim();
-      var nm = B.me.name || md.full_name || md.name || local.replace(/\b\w/g, function (c) { return c.toUpperCase(); }) || "Kwata user";
+      var nm = B.me.name || md.full_name || md.name || local.replace(/\b\w/g, function (c) { return c.toUpperCase(); }) || "Blackhalt user";
       await B.register({ name: nm, username: B.me.username || "", phone: B.me.phone || "" });
     },
     afterAuth: async function (user) {
@@ -1573,6 +1628,7 @@ window.Backend = (function () {
         await Sb.loadCircle();
         await Sb.loadInvites();
         Sb.realtime();
+        B.loadPlaces().catch(function () {});
         setStatus("Live sync on");
       } finally { Sb.authing = null; }
     },
@@ -1580,7 +1636,7 @@ window.Backend = (function () {
       var cm = await Sb.client.from("circle_members").select("member_id").eq("owner_id", Sb.uid);
       if (cm.error) throw cm.error;
       var ids = (cm.data || []).map(function (r) { return r.member_id; });
-      if (!ids.length) { B.members = []; try { var st0 = await Sb.client.from("stolen").select("*").eq("user_id", Sb.uid); (st0.data || []).forEach(function (r) { B.stolen[r.user_id] = r; }); B.emit({ type: "stolen" }); } catch (e) {} B.emit({ type: "members" }); return; }
+      if (!ids.length) { B.members = []; try { await B.loadWalks([Sb.uid]); } catch (e) {} try { var st0 = await Sb.client.from("stolen").select("*").eq("user_id", Sb.uid); (st0.data || []).forEach(function (r) { B.stolen[r.user_id] = r; }); B.emit({ type: "stolen" }); } catch (e) {} B.emit({ type: "members" }); return; }
       var pr = await Sb.client.from("profiles").select("id,username,name,phone,avatar").in("id", ids);
       var lo = await Sb.client.from("locations").select("*").in("user_id", ids);
       var so = await Sb.client.from("sos_events").select("*").in("user_id", ids).eq("active", true);
@@ -1591,6 +1647,7 @@ window.Backend = (function () {
         return { id: p.id, username: p.username, name: p.name, phone: p.phone, avatar: p.avatar || "", steps: l && l.steps != null ? l.steps : null, stepsDay: l ? l.steps_day : null, lat: l ? l.lat : null, lng: l ? l.lng : null,
           lastSeen: l ? Date.parse(l.updated_at) : null, battery: l ? l.battery : null, status: sos[p.id] ? "sos" : (l && l.status) || "safe", alerted: B.alerted };
       });
+      try { await B.loadWalks(ids.concat([Sb.uid])); } catch (e) {}
       try { var st = await Sb.client.from("stolen").select("*").in("user_id", ids.concat([Sb.uid])); (st.data || []).forEach(function (r) { B.stolen[r.user_id] = r; }); B.emit({ type: "stolen" }); } catch (e) {}
       /* remembered on the phone so an SOS can still text them with no data */
       window.KStore.set("circlePhones", B.members.filter(function (m) { return m.phone; }).map(function (m) { return { name: m.name || m.username, phone: m.phone }; }));
@@ -1622,6 +1679,8 @@ window.Backend = (function () {
         })
         .on("postgres_changes", { event: "*", schema: "public", table: "circle_members" }, function () { Sb.loadCircle().catch(function () {}); })
         /* theft alerts and stolen flags from me and my circle (RLS decides who sees what) */
+        .on("postgres_changes", { event: "*", schema: "public", table: "walks" }, function (pl) { var w = pl.new; if (!w || !w.user_id) return; var prev = B.walks[w.user_id]; if (!prev || prev.id <= w.id) B.walks[w.user_id] = w; B.emit({ type: "walk", walk: w, old: pl.old }); B.emit({ type: "members" }); })
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "place_events" }, function (pl) { if (pl.new) B.emit({ type: "place", ev: pl.new }); })
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "theft_events" }, function (pl) { if (pl.new) B.emit({ type: "theft", ev: pl.new }); })
         .on("postgres_changes", { event: "*", schema: "public", table: "stolen" }, function (pl) { var r = pl.new; if (r && r.user_id) { B.stolen[r.user_id] = r; B.emit({ type: "stolen", row: r }); B.emit({ type: "members" }); } })
         /* incoming invites, live */
@@ -1644,6 +1703,7 @@ window.Backend = (function () {
         })
         .on("postgres_changes", { event: "*", schema: "public", table: "sos_events" }, function (pl) {
           var s = pl.new; var m = s && B.member(s.user_id); if (!m) return;
+          if (s.audio_path && (!pl.old || pl.old.audio_path !== s.audio_path)) B.emit({ type: "sosAudio", member: m, path: s.audio_path });
           m.status = s.active ? "sos" : "safe"; if (s.lat != null) { m.lat = s.lat; m.lng = s.lng; m.lastSeen = Date.now(); }
           B.emit({ type: "sos", member: m, active: s.active }); B.emit({ type: "members" });
         })
@@ -1696,10 +1756,30 @@ window.Backend = (function () {
   B.trailPoint = async function (loc) { if (!Sb.uid) return; try { await Sb.client.from("trail").insert({ user_id: Sb.uid, lat: loc.lat, lng: loc.lng, accuracy: loc.accuracy, battery: loc.battery }); } catch (e) {} };
   B.photoUrl = async function (path) { if (!path || !Sb.client) return null; var r = await Sb.client.storage.from("theft-photos").createSignedUrl(path, 3600); return r.data ? r.data.signedUrl : null; };
   B.recentTheft = async function (uid) { live(); var r = await Sb.client.from("theft_events").select("*").eq("user_id", uid).order("created_at", { ascending: false }).limit(5); return r.data || []; };
+  B.sosAudio = async function (blob, type) {
+    live(); if (!B.sosId) throw new Error("no sos");
+    var ext = /mp4|aac/.test(type) ? "m4a" : /ogg/.test(type) ? "ogg" : "webm";
+    var path = Sb.uid + "/" + Date.now() + "." + ext;
+    var up = await Sb.client.storage.from("sos-audio").upload(path, blob, { contentType: type || "audio/webm" });
+    if (up.error) throw up.error;
+    var r = await Sb.client.from("sos_events").update({ audio_path: path }).eq("id", B.sosId); if (r.error) throw r.error;
+  };
+  B.audioUrl = async function (path) { if (!path) return null; var r = await Sb.client.storage.from("sos-audio").createSignedUrl(path, 3600); return r.data ? r.data.signedUrl : null; };
+  /* walk me home */
+  B.walks = {};
+  B.startWalk = async function (w) { live(); var r = await Sb.client.from("walks").insert(Object.assign({ user_id: Sb.uid }, w)).select("*").single(); if (r.error) throw new Error(r.error.message); B.walks[Sb.uid] = r.data; return r.data; };
+  B.updateWalk = async function (id, patch) { live(); patch.updated_at = new Date().toISOString(); var r = await Sb.client.from("walks").update(patch).eq("id", id).select("*").single(); if (r.error) throw new Error(r.error.message); B.walks[Sb.uid] = r.data; return r.data; };
+  B.loadWalks = async function (ids) { var r = await Sb.client.from("walks").select("*").in("user_id", ids).in("status", ["active", "overdue"]).order("started_at", { ascending: false }); (r.data || []).forEach(function (w) { if (!B.walks[w.user_id] || B.walks[w.user_id].id < w.id) B.walks[w.user_id] = w; }); };
+  /* places */
+  B.places = [];
+  B.loadPlaces = async function () { if (!Sb.uid) return; var r = await Sb.client.from("places").select("*").eq("user_id", Sb.uid).order("id"); B.places = r.data || []; B.emit({ type: "places" }); };
+  B.addPlace = async function (p) { live(); var r = await Sb.client.from("places").insert(Object.assign({ user_id: Sb.uid }, p)); if (r.error) throw new Error(r.error.message); await B.loadPlaces(); };
+  B.delPlace = async function (id) { live(); await Sb.client.from("places").delete().eq("id", id).eq("user_id", Sb.uid); await B.loadPlaces(); };
+  B.placeEvent = async function (pl, kind) { if (!Sb.uid) return; try { await Sb.client.from("place_events").insert({ user_id: Sb.uid, place_id: pl.id, place_name: pl.name, kind: kind }); } catch (e) {} };
   B.trailLink = function (token) { return PUBLIC_URL + "trail.html?t=" + token; };
   window.addEventListener("online", function () { if (B.offline) B.retry(); });
   /* ---------- accounts: Google + email/password ---------- */
-  function need() { if (B.mode !== "supabase" || !Sb.client) throw new Error("Can't reach the Kwata server. Check your connection."); return Sb.client.auth; }
+  function need() { if (B.mode !== "supabase" || !Sb.client) throw new Error("Can't reach the Blackhalt server. Check your connection."); return Sb.client.auth; }
   function nice(e) {
     var m = (e && (e.message || e.msg)) || String(e), c = (e && (e.code || e.error_code)) || "";
     if (/invalid login credentials/i.test(m)) return "Wrong email or password.";
@@ -1791,7 +1871,7 @@ window.Backend = (function () {
     if (B.mode === "supabase" && Sb.uid) {
       if (!B.me.username) throw new Error("Pick your username first");
       var p = await Sb.findProfile(q);
-      if (!p) throw new Error("No Kwata user found. Send them your invite link.");
+      if (!p) throw new Error("No Blackhalt user found. Send them your invite link.");
       if (p.id === Sb.uid) throw new Error("That's you");
       if (B.member(p.id)) throw new Error("Already in your circle");
       var pend = pendingWith(function (x) { return x.id === p.id; });
@@ -1801,10 +1881,10 @@ window.Backend = (function () {
       await Sb.loadInvites();
       return p;
     }
-    throw new Error("Can't connect to Kwata right now. Check your internet and try again.");
+    throw new Error("Can't connect to Blackhalt right now. Check your internet and try again.");
   };
   B.addMember = B.sendInvite;
-  function live() { if (B.offline || !Sb.client) throw new Error("Can't connect to Kwata right now. Check your internet."); if (!Sb.uid) throw new Error("Connecting to Kwata… try again in a moment"); }
+  function live() { if (B.offline || !Sb.client) throw new Error("Can't connect to Blackhalt right now. Check your internet."); if (!Sb.uid) throw new Error("Connecting to Blackhalt… try again in a moment"); }
   function rpcErr(e) { var m = (e && e.message) || "Something went wrong"; if (/expired|not found/.test(m)) return new Error("That code didn't work. Check it, or ask for a new one."); if (/own code/.test(m)) return new Error("That's your own code"); if (/profile first/.test(m)) return new Error("Save your name first"); return new Error(m); }
   B.myCode = async function (fresh) {
     live(); if (!B.me.username) throw new Error("Save your name first");
@@ -1842,7 +1922,7 @@ window.Backend = (function () {
       await Sb.loadInvites(); await Sb.loadCircle();
       return inv.user;
     }
-    throw new Error("Can't connect to Kwata right now. Try again in a moment.");
+    throw new Error("Can't connect to Blackhalt right now. Try again in a moment.");
   };
   B.declineInvite = async function (id) {
     var inv = B.invite(id);
@@ -1853,7 +1933,7 @@ window.Backend = (function () {
       await Sb.loadInvites();
       return inv.user;
     }
-    throw new Error("Can't connect to Kwata right now. Try again in a moment.");
+    throw new Error("Can't connect to Blackhalt right now. Try again in a moment.");
   };
   B.removeMember = async function (id) {
     if (B.mode === "supabase" && Sb.uid) {
@@ -1863,7 +1943,7 @@ window.Backend = (function () {
       await Sb.client.from("circle_invites").delete().or("and(from_id.eq." + Sb.uid + ",to_id.eq." + id + "),and(from_id.eq." + id + ",to_id.eq." + Sb.uid + ")");
       await Sb.loadCircle(); await Sb.loadInvites(); return;
     }
-    throw new Error("Can't connect to Kwata right now. Try again in a moment.");
+    throw new Error("Can't connect to Blackhalt right now. Try again in a moment.");
   };
   B.shareLocation = async function (loc) {
     B.me.lat = loc.lat; B.me.lng = loc.lng;
@@ -1911,16 +1991,19 @@ window.Backend = (function () {
       if (r.error) throw new Error(r.error.message);
       return targets;
     }
-    throw new Error("Can't connect to Kwata right now. Buzz needs the internet.");
+    throw new Error("Can't connect to Blackhalt right now. Buzz needs the internet.");
   };
-  B.sendSOS = async function (active, loc) {
+  B.sendSOS = async function (active, loc, opts) {
     B.me.status = active ? "sos" : "safe"; B.alerted = !!active;
     B.members.forEach(function (m) { m.alerted = !!active; });
     B.emit({ type: "alerted", active: !!active }); B.emit({ type: "members" });
     if (B.mode === "supabase" && Sb.uid) {
       try {
-        if (active) await Sb.client.from("sos_events").insert({ user_id: Sb.uid, lat: loc ? loc.lat : null, lng: loc ? loc.lng : null, active: true });
-        else await Sb.client.from("sos_events").update({ active: false }).eq("user_id", Sb.uid).eq("active", true);
+        var rr;
+        if (active) {
+          rr = await Sb.client.from("sos_events").insert({ user_id: Sb.uid, lat: loc ? loc.lat : null, lng: loc ? loc.lng : null, active: true, silent: !!(opts && opts.silent), reason: (opts && opts.reason) || null }).select("id").single();
+          if (rr.error) throw rr.error; B.sosId = rr.data && rr.data.id;
+        } else { rr = await Sb.client.from("sos_events").update({ active: false }).eq("user_id", Sb.uid).eq("active", true); if (rr.error) throw rr.error; B.sosId = null; }
         if (loc) await B.shareLocation(loc);
         return true;
       } catch (e) { B.emit({ type: "error", message: "Could not reach the server — texting your circle instead." }); return false; }
@@ -1973,7 +2056,7 @@ window.Backend = (function () {
   $("toast").addEventListener("click", hideToast);
   /* ---------- location state ---------- */
   var last = null; // {lat,lng,acc,time}
-  function setPos(p) { last = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, time: new Date(p.timestamp || Date.now()) }; try { document.dispatchEvent(new CustomEvent("kt:pos")); } catch (e) {} }
+  function setPos(p) { last = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, speed: p.coords.speed, time: new Date(p.timestamp || Date.now()) }; try { document.dispatchEvent(new CustomEvent("kt:pos")); } catch (e) {} }
   function mapsUrl() { return last ? "https://www.google.com/maps?q=" + last.lat.toFixed(6) + "," + last.lng.toFixed(6) : ""; }
   function message() {
     var head = (S.message || "").trim() || DEFAULT_MSG;
@@ -2295,20 +2378,21 @@ window.Backend = (function () {
       }).catch(function () { $("emBatt").textContent = "Not available"; });
     } catch (e) { $("emBatt").textContent = "Not available"; }
   }
-  function startEmergency() {
+  function startEmergency(opts) {
     if (active) return;
+    var silent = !!(opts && opts.silent);
     active = true; firstFix = false; waIdx = 0; points = [];
     $("log").innerHTML = "<li>Waiting for first GPS fix…</li>";
     sosStart = Date.now(); follow = true;
-    $("emergency").hidden = false; showSOS();
+    $("emergency").hidden = false; if (!silent) showSOS();
     setStatus(); updateWaLabel(); renderInterval(); battery(); lockScreen();
     trackPts = []; if (map) map.track([]);
     if (last) { renderEm(); recenter(); }
     if (!navigator.geolocation) { geoBlocked(true); toast("Location unavailable on this device — use Share or Call emergency"); }
     else { try { watchId = navigator.geolocation.watchPosition(onFix, onGeoErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }); } catch (e) { geoBlocked(true); } }
     startLogTimer();
-    if (navigator.vibrate) try { navigator.vibrate([300, 100, 300]); } catch (e) {}
-    try { document.dispatchEvent(new CustomEvent("kt:sos", { detail: { active: true } })); } catch (e) {}
+    if (!silent && navigator.vibrate) try { navigator.vibrate([300, 100, 300]); } catch (e) {}
+    try { document.dispatchEvent(new CustomEvent("kt:sos", { detail: { active: true, silent: silent, reason: (opts && opts.reason) || null } })); } catch (e) {}
   }
   function stopEmergency() {
     active = false;
@@ -2398,7 +2482,7 @@ window.Backend = (function () {
   /* ---------- init ---------- */
   window.KT = { toast: toast, copy: copy, go: go, last: function () { return last; }, isActive: function () { return active; },
     map: ensureMap, sheet: setDetent, detent: function () { return detent; }, recenter: recenter, unfollow: function () { follow = false; },
-    sos: sosNow, locate: locate, navWatch: navWatch, mapPad: mapPad, askPin: openPad, contacts: function () { return S.contacts.slice(); }, sosText: message, me: function () { return last; } };
+    sos: sosNow, locate: locate, navWatch: navWatch, mapPad: mapPad, askPin: openPad, emergency: startEmergency, contacts: function () { return S.contacts.slice(); }, sosText: message, me: function () { return last; } };
   ensureMap();
   /* opened from the SOS widget / shortcut: index.html?sos=1 (or #sos) starts the countdown at once */
   try {
@@ -2484,7 +2568,7 @@ window.Backend = (function () {
   function fmtN(n) { try { return Number(n).toLocaleString(); } catch (e) { return String(n); } }
   function isStale(m) { return m.status !== "sos" && (!m.lastSeen || Date.now() - m.lastSeen > 10 * 60000); }
   function seenText(m) { return m.status === "paused" ? "Paused sharing · last seen " + ago(m.lastSeen) : isStale(m) ? "Last seen " + ago(m.lastSeen) : ago(m.lastSeen); }
-  function subText(m) { var st = stepsOf(m); return (B.stolen[m.id] && B.stolen[m.id].active ? "STOLEN · " : "") + (m.status === "sos" ? "SOS · " : "") + (isWalking(m) && !isStale(m) ? "Walking · " : "") + seenText(m) + (m.lat != null ? " · " + dist(m) : " · no location yet") + (st && !isStale(m) ? " · " + fmtN(st) + " steps" : ""); }
+  function subText(m) { var st = stepsOf(m); return (B.stolen[m.id] && B.stolen[m.id].active ? "STOLEN · " : "") + (window.KTwalkText ? window.KTwalkText(m) : "") + (m.status === "sos" ? "SOS · " : "") + (isWalking(m) && !isStale(m) ? "Walking · " : "") + seenText(m) + (m.lat != null ? " · " + dist(m) : " · no location yet") + (st && !isStale(m) ? " · " + fmtN(st) + " steps" : ""); }
   var ICON = {
     dir: "<svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M21.7 11.3l-9-9a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5z'/></svg>",
     chev: "<svg class='x-chev' viewBox='0 0 8 14' aria-hidden='true'><path d='M1 1l6 6-6 6' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>",
@@ -2642,10 +2726,10 @@ window.Backend = (function () {
     if (typeof window.QRCode === "undefined") return;
     try { new QRCode(box, { text: link, width: 180, height: 180, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
   }
-  function codeText() { return "Connect with me on Kwata Tracker. My code: " + B.code + "\nOpen the app, tap Connect › Enter code. Or tap: " + B.inviteLink(); }
+  function codeText() { return "Connect with me on Blackhalt Safety. My code: " + B.code + "\nOpen the app, tap Connect › Enter code. Or tap: " + B.inviteLink(); }
   $("codeShare").addEventListener("click", function () {
     if (!B.code) { KT.toast("No code yet"); return; }
-    if (navigator.share) navigator.share({ title: "Kwata Tracker", text: codeText() }).catch(function () {}); else KT.copy(codeText());
+    if (navigator.share) navigator.share({ title: "Blackhalt Safety", text: codeText() }).catch(function () {}); else KT.copy(codeText());
   });
   $("codeCopy").addEventListener("click", function () { if (B.code) KT.copy(B.code); else KT.toast("No code yet"); });
   $("codeNew").addEventListener("click", function () { qrFor = null; renderInvite(true); });
@@ -2754,6 +2838,7 @@ window.Backend = (function () {
         return "<div class='x-float__theft'><button class='x-btn x-btn--small' type='button' data-act='stolen'>Mark phone stolen</button></div>";
       })();
     f.hidden = false; renderPersonSub(); selMarker(id);
+    try { var wk = B.walks[id]; var cm0 = KT.map(); if (cm0 && wk && (wk.status === "active" || wk.status === "overdue") && wk.route) cm0.route(wk.route); } catch (e) {}
     KT.sheet("peek");
     if (fly && m.lat != null) { var cmap = KT.map(); if (cmap) { KT.unfollow(); cmap.fit([[m.lat, m.lng]], KT.mapPad(), 16); } }
   }
@@ -2818,7 +2903,7 @@ window.Backend = (function () {
     if (Dir.state === "ok" && r) {
       var arr = new Date(Date.now() + r.dur * 1000);
       eta = fmtDur(r.dur); sub = fmtDist(r.dist) + " · arrive " + pad2(arr.getHours()) + ":" + pad2(arr.getMinutes());
-    } else if (Dir.state === "nome") { wait = true; eta = "Where are you?"; msg = "Your location isn't known yet. Allow location for Kwata, or open Google Maps to navigate."; }
+    } else if (Dir.state === "nome") { wait = true; eta = "Where are you?"; msg = "Your location isn't known yet. Allow location for Blackhalt, or open Google Maps to navigate."; }
     else if (Dir.state === "error") { wait = true; eta = "No route"; msg = "Couldn't reach the route service. <button class='x-link' type='button' data-act='retry'>Try again</button>"; }
     else if (Dir.state === "none") { wait = true; eta = "No route"; msg = "No " + (Dir.mode === "walking" ? "walking" : "driving") + " route found. Try the other mode or Google Maps."; }
     else { wait = true; eta = "Routing…"; sub = "Finding the best way"; }
@@ -3005,7 +3090,7 @@ window.Backend = (function () {
         try { await P.Steps.start(); Steps.source = "sensor"; window.KStore.set("stepsOn", true);
           P.Steps.addListener("step", function (e) { Steps.onTotal(e.total); });
           var g = await P.Steps.get(); if (g && g.total >= 0) Steps.onTotal(g.total);
-        } catch (e) { Steps.source = ""; if (fromTap) KT.toast(/denied/i.test(e.message || "") ? "Allow Physical activity for Kwata in Settings to count steps" : "This phone has no step sensor"); }
+        } catch (e) { Steps.source = ""; if (fromTap) KT.toast(/denied/i.test(e.message || "") ? "Allow Physical activity for Blackhalt in Settings to count steps" : "This phone has no step sensor"); }
         renderSteps(); return;
       }
       Steps.webMotion(fromTap);
@@ -3048,10 +3133,10 @@ window.Backend = (function () {
     try {
       BG.id = await P.addWatcher({
         backgroundTitle: "Sharing location",
-        backgroundMessage: "Kwata is sharing your location with your circle. Tap to open.",
+        backgroundMessage: "Blackhalt is sharing your location with your circle. Tap to open.",
         requestPermissions: true, stale: false, distanceFilter: 10
       }, function (loc, err) {
-        if (err) { if (err.code === "NOT_AUTHORIZED") KT.toast("Allow location for Kwata so your circle can see you"); return; }
+        if (err) { if (err.code === "NOT_AUTHORIZED") KT.toast("Allow location for Blackhalt so your circle can see you"); return; }
         if (!loc || !window.KTfix) return;
         window.KTfix({ coords: { latitude: loc.latitude, longitude: loc.longitude, accuracy: loc.accuracy }, timestamp: loc.time || Date.now() });
       });
@@ -3066,7 +3151,7 @@ window.Backend = (function () {
   function renderBg() {
     var t = $("bgToggle"); if (!t) return;
     t.setAttribute("aria-checked", String(!!window.KStore.get("bgOn", true)));
-    $("bgState").textContent = !B.isNative ? "Works in the Android app. In a browser, tracking pauses when you leave the page." : BG.id ? "On. Your circle sees you move even when Kwata is closed." : window.KStore.get("bgOn", true) ? "Starting…" : "Off. Your location only updates while Kwata is open.";
+    $("bgState").textContent = !B.isNative ? "Works in the Android app. In a browser, tracking pauses when you leave the page." : BG.id ? "On. Your circle sees you move even when Blackhalt is closed." : window.KStore.get("bgOn", true) ? "Starting…" : "Off. Your location only updates while Blackhalt is open.";
   }
   $("bgToggle").addEventListener("click", function () {
     var on = !window.KStore.get("bgOn", true);
@@ -3081,8 +3166,8 @@ window.Backend = (function () {
     try {
       var st = await N.status();
       $("bgFix").hidden = !!(st.background && st.battery);
-      $("bgPerm").textContent = (st.background ? "✓ Location: allowed all the time. " : "Location is only allowed while Kwata is open. Choose \"Allow all the time\" so tracking survives when the phone locks. ") +
-        (st.battery ? "✓ Battery saver won't stop Kwata." : "Battery saver may stop tracking; let Kwata run unrestricted.");
+      $("bgPerm").textContent = (st.background ? "✓ Location: allowed all the time. " : "Location is only allowed while Blackhalt is open. Choose \"Allow all the time\" so tracking survives when the phone locks. ") +
+        (st.battery ? "✓ Battery saver won't stop Blackhalt." : "Battery saver may stop tracking; let Blackhalt run unrestricted.");
       $("bgAllow").hidden = !!st.background; $("bgBattery").hidden = !!st.battery;
     } catch (e) {}
   }
@@ -3156,7 +3241,7 @@ window.Backend = (function () {
   function setMode(mode) {
     amode = mode;
     var guest = mode === "upgrade", reset = mode === "reset", rec = mode === "recovery";
-    $("authTitle").textContent = guest ? "Save your account" : reset ? "Reset password" : rec ? "Set a new password" : "Kwata Tracker";
+    $("authTitle").textContent = guest ? "Save your account" : reset ? "Reset password" : rec ? "Set a new password" : "Blackhalt Safety";
     $("authSub").textContent = guest ? "You're on a guest account. Save it with Google or email so your circle isn't lost if you sign out or clear the app."
       : reset ? "Enter your email and we'll send you a reset link. Open it on this phone."
       : rec ? "Choose a new password for your account."
@@ -3223,7 +3308,7 @@ window.Backend = (function () {
   $("acctSave").addEventListener("click", function () { showGate("upgrade"); });
   $("acctOut").addEventListener("click", function () {
     var guest = B.user && B.user.is_anonymous;
-    if (!confirm(guest ? "Sign out of a guest account? Your circle and profile will be lost. Save your account first to keep them." : "Sign out of Kwata Tracker?")) return;
+    if (!confirm(guest ? "Sign out of a guest account? Your circle and profile will be lost. Save your account first to keep them." : "Sign out of Blackhalt Safety?")) return;
     B.signOut();
   });
   function onAuthEv(ev) {
@@ -3256,7 +3341,11 @@ window.Backend = (function () {
       else KT.toast(at(ev.member) + " is safe now");
     }
     else if (ev.type === "theft") { showTheftAlert(ev.ev); }
-    else if (ev.type === "stolen") { syncStolenMode(); if (floatMode === "person") openPerson(selId, false); }
+    else if (ev.type === "walk") { onWalkEv(ev.walk, ev.old); }
+    else if (ev.type === "places") { renderPlaces(); }
+    else if (ev.type === "place") { var pm = B.member(ev.ev.user_id); if (pm) { vib(80); KT.toast("📍 " + (pm.name || at(pm)) + (ev.ev.kind === "arrive" ? " arrived at " : " left ") + ev.ev.place_name); } }
+    else if (ev.type === "sosAudio") { showSosAudio(ev.member, ev.path); }
+    else if (ev.type === "stolen") { if (!Walk.w && B.walks[B.uid()]) { var ow = B.walks[B.uid()]; if (ow.status === "active" || ow.status === "overdue") { Walk.w = ow; renderWalk(); drawWalk(ow); } } syncStolenMode(); if (floatMode === "person") openPerson(selId, false); }
     else if (ev.type === "alerted" && ev.active) { KT.toast(B.members.length ? "Circle alerted (" + B.members.length + ")" : "No circle members to alert"); }
   });
 
@@ -3284,9 +3373,198 @@ window.Backend = (function () {
   setInterval(function () { var was = $("pauseCard").classList.contains("is-paused"); renderPause(); if (was && pausedUntil() == null) { B.me.status = "safe"; lastShare = 0; document.dispatchEvent(new CustomEvent("kt:pos")); } }, 30000);
 
 
+
+  /* ================= PHASE 3: SAFETY ================= */
+  function metres(a, b) { var R = 6371000, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r; var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2); return 2 * R * Math.asin(Math.sqrt(x)); }
+  function hm(t) { return new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+  var PLACE_ICON = { home: "🏠", school: "🏫", work: "💼", other: "📍" };
+
+  /* ---------- "Are you OK?" countdown (falls, crashes, late walks) ---------- */
+  var Ok = { t: null, n: 0, ctx: null };
+  function beep() { try { Ok.ctx = Ok.ctx || new (window.AudioContext || window.webkitAudioContext)(); var o = Ok.ctx.createOscillator(), g = Ok.ctx.createGain(); o.frequency.value = 880; g.gain.value = 0.25; o.connect(g); g.connect(Ok.ctx.destination); o.start(); o.stop(Ok.ctx.currentTime + 0.25); } catch (e) {} }
+  function askOk(why, reason) {
+    if (KT.isActive() || !$("okModal").hidden) return;
+    $("okWhy").textContent = why; Ok.n = 30; $("okCount").textContent = "30"; $("okModal").hidden = false; Ok.reason = reason;
+    vib([500, 200, 500]); beep();
+    clearInterval(Ok.t); Ok.t = setInterval(function () {
+      Ok.n--; $("okCount").textContent = String(Ok.n); beep(); if (Ok.n % 5 === 0) vib(400);
+      if (Ok.n <= 0) { closeOk(); KT.emergency({ reason: reason }); }
+    }, 1000);
+  }
+  function closeOk() { clearInterval(Ok.t); Ok.t = null; $("okModal").hidden = true; }
+  $("okYes").addEventListener("click", function () { closeOk(); KT.toast("Glad you're OK"); if (Ok.reason === "Walk Me Home overdue" && Walk.w) extendWalk(); });
+  $("okSos").addEventListener("click", function () { closeOk(); KT.emergency({ reason: Ok.reason }); });
+
+  /* ---------- fall and crash detection (runs while Blackhalt is open) ---------- */
+  var Fall = { free: 0, lastSpeed: [], lastFire: 0 };
+  function fallOn() { return window.KStore.get("fallOn", true) !== false; }
+  function speedNow() { var p = KT.last(); return p && p.speed != null ? p.speed : null; }
+  window.addEventListener("devicemotion", function (e) {
+    var a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+    var g = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z), now = Date.now();
+    shakeFeed(g, now);
+    if (!fallOn() || now - Fall.lastFire < 60000 || KT.isActive()) return;
+    if (g < 3) { if (!Fall.free) Fall.free = now; return; }
+    var hadFree = Fall.free && now - Fall.free > 220 && now - Fall.free < 1500;
+    if (g < 6) return;
+    if (hadFree && g > 25) { Fall.free = 0; Fall.lastFire = now; setTimeout(function () { askOk("It looks like you had a hard fall.", "Fall detected"); }, 1500); return; }
+    Fall.free = 0;
+    /* crash: a big hit while moving faster than ~25 km/h, then (nearly) stopped */
+    var sp = Fall.prevSpeed;
+    if (g > 40 && sp != null && sp > 7) { Fall.lastFire = now; setTimeout(function () { var s2 = speedNow(); if (s2 == null || s2 < 2) askOk("It looks like you were in a crash.", "Crash detected"); }, 6000); }
+  });
+  document.addEventListener("kt:pos", function () { var s = speedNow(); if (s != null) Fall.prevSpeed = s; });
+  $("fallToggle").addEventListener("click", function () { window.KStore.set("fallOn", !fallOn()); renderSafety(); });
+
+  /* ---------- hidden SOS: hard shakes or volume-down x5 ---------- */
+  var Shake = { peaks: [], above: false };
+  function shakeOn() { return window.KStore.get("shakeOn", false) === true; }
+  function shakeFeed(g, now) {
+    if (!shakeOn() || KT.isActive()) return;
+    if (g > 30 && !Shake.above) { Shake.above = true; Shake.peaks.push(now); Shake.peaks = Shake.peaks.filter(function (t) { return now - t < 2500; }); if (Shake.peaks.length >= 4) { Shake.peaks = []; silentSOS("Hidden SOS (shake)"); } }
+    else if (g < 18) Shake.above = false;
+  }
+  function silentSOS(reason) { if (KT.isActive()) return; vib(60); KT.emergency({ silent: true, reason: reason }); }
+  window.KTsilentSOS = function () { if (shakeOn()) silentSOS("Hidden SOS (volume button)"); };
+  $("shakeToggle").addEventListener("click", function () {
+    if (shakeOn()) { KT.askPin(function () { window.KStore.set("shakeOn", false); renderSafety(); }, "Enter your PIN to turn off hidden SOS", "bg"); return; }
+    window.KStore.set("shakeOn", true); renderSafety();
+    /* ask for the microphone now, so the hidden SOS can record without a prompt later */
+    try { navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) { s.getTracks().forEach(function (t) { t.stop(); }); }).catch(function () { KT.toast("Allow the microphone so a hidden SOS can record sound"); }); } catch (e) {}
+  });
+  $("powerToggle").addEventListener("click", function () {
+    var on = window.KStore.get("powerSosOn", true) !== false;
+    if (on) { KT.askPin(function () { window.KStore.set("powerSosOn", false); renderSafety(); }, "Enter your PIN to turn off power button SOS", "bg"); return; }
+    window.KStore.set("powerSosOn", true); renderSafety();
+  });
+  function renderSafety() { $("powerToggle").setAttribute("aria-checked", String(window.KStore.get("powerSosOn", true) !== false)); $("fallToggle").setAttribute("aria-checked", String(fallOn())); $("shakeToggle").setAttribute("aria-checked", String(shakeOn())); }
+  async function recordSosAudio(online) {
+    try {
+      if (!window.MediaRecorder || !navigator.mediaDevices) return;
+      var st = await navigator.mediaDevices.getUserMedia({ audio: true });
+      var type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].filter(function (t) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t); })[0] || "";
+      var rec = new MediaRecorder(st, type ? { mimeType: type, audioBitsPerSecond: 32000 } : undefined), chunks = [];
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = async function () {
+        st.getTracks().forEach(function (t) { t.stop(); });
+        var blob = new Blob(chunks, { type: (rec.mimeType || type || "audio/webm").split(";")[0] });
+        for (var i = 0; i < 5; i++) { try { if (!B.sosId) await new Promise(function (r) { setTimeout(r, 3000); }); await B.sosAudio(blob, blob.type); return; } catch (e) { await new Promise(function (r) { setTimeout(r, 10000); }); } }
+      };
+      rec.start(1000); setTimeout(function () { try { rec.stop(); } catch (e) {} }, 30000);
+    } catch (e) { console.error("audio", e); }
+  }
+
+  /* ---------- Walk Me Home ---------- */
+  var Walk = { w: null, chk: null, warned: false };
+  function routeFoot(a, b) {
+    var u = "https://routing.openstreetmap.de/routed-foot/route/v1/driving/" + a.lng + "," + a.lat + ";" + b.lng + "," + b.lat + "?overview=simplified&geometries=geojson";
+    return fetch(u).then(function (r) { return r.json(); }).then(function (j) { var rt = j.routes && j.routes[0]; if (!rt) throw new Error("no route"); return { secs: rt.duration, metres: rt.distance, pts: rt.geometry.coordinates.map(function (c) { return [c[1], c[0]]; }) }; });
+  }
+  async function beginWalk(dest) {
+    var me = KT.last(); if (!me) { KT.toast("Waiting for your location…"); return; }
+    $("walkRes").innerHTML = "<li class='fineprint'>Working out your route…</li>";
+    var rt = null; try { rt = await routeFoot(me, dest); } catch (e) {}
+    var secs = rt ? rt.secs : metres(me, dest) / 1.25 * 1.3;
+    var eta = new Date(Date.now() + (secs * 1.15 + 120) * 1000);
+    var pts = rt ? rt.pts : [[me.lat, me.lng], [dest.lat, dest.lng]];
+    if (pts.length > 300) { var k = Math.ceil(pts.length / 300); pts = pts.filter(function (_, i) { return i % k === 0 || i === pts.length - 1; }); }
+    try {
+      Walk.w = await B.startWalk({ dest_name: dest.name, dest_lat: dest.lat, dest_lng: dest.lng, eta: eta.toISOString(), route: pts, status: "active" });
+      $("walkRes").innerHTML = ""; $("walkQ").value = ""; Walk.warned = false;
+      KT.toast("Your circle is following you to " + dest.name); renderWalk(); drawWalk(Walk.w);
+    } catch (e) { $("walkRes").innerHTML = "<li class='fineprint'>" + esc(e.message) + "</li>"; }
+  }
+  function drawWalk(w) { var cm = KT.map(); if (!cm || Dir.target) return; if (w && w.route) { cm.route(w.route); } else cm.route(null); }
+  async function extendWalk() { if (!Walk.w) return; var base = Math.max(Date.now(), Date.parse(Walk.w.eta)); Walk.w = await B.updateWalk(Walk.w.id, { eta: new Date(base + 600000).toISOString(), status: "active" }); Walk.warned = false; renderWalk(); KT.toast("ETA moved to " + hm(Walk.w.eta)); }
+  async function endWalk(status) { if (!Walk.w) return; try { await B.updateWalk(Walk.w.id, { status: status, ended_at: new Date().toISOString() }); } catch (e) {} Walk.w = null; drawWalk(null); renderWalk(); }
+  function renderWalk() {
+    var w = Walk.w, on = !!w;
+    $("walkSetup").hidden = on; $("walkActive").hidden = !on; $("walkCard").classList.toggle("is-on", on);
+    $("walkCard").classList.toggle("is-late", on && Date.now() > Date.parse(w.eta));
+    if (on) { var me = KT.last(), left = me ? metres(me, { lat: w.dest_lat, lng: w.dest_lng }) : null;
+      $("walkNow").innerHTML = "<b>To " + esc(w.dest_name || "destination") + "</b>ETA " + hm(w.eta) + (left != null ? " · " + (left < 1000 ? Math.round(left) + " m" : (left / 1000).toFixed(1) + " km") + " to go" : "") + (w.status === "overdue" ? " · <span class='kt-stolen'>LATE</span>" : ""); }
+    var chips = B.places.map(function (p) { return "<button class='x-btn x-btn--small' type='button' data-walkto='" + p.id + "'>" + (PLACE_ICON[p.kind] || "📍") + " " + esc(p.name) + "</button>"; }).join("");
+    $("walkPlaces").innerHTML = chips || "<span class='fineprint'>Save Home, School or Work in Settings for one-tap walks.</span>";
+  }
+  $("walkPlaces").addEventListener("click", function (e) { var b = e.target.closest("[data-walkto]"); if (!b) return; var p = B.places.filter(function (x) { return String(x.id) === b.dataset.walkto; })[0]; if (p) beginWalk({ name: p.name, lat: p.lat, lng: p.lng }); });
+  $("walkSearch").addEventListener("submit", async function (e) {
+    e.preventDefault(); var q = $("walkQ").value.trim(); if (q.length < 3) return;
+    var me = KT.last(), vb = me ? "&viewbox=" + (me.lng - 0.5) + "," + (me.lat + 0.5) + "," + (me.lng + 0.5) + "," + (me.lat - 0.5) : "";
+    $("walkRes").innerHTML = "<li class='fineprint'>Searching…</li>";
+    try {
+      var r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=" + encodeURIComponent(q) + vb, { headers: { "Accept-Language": "en" } });
+      var j = await r.json();
+      $("walkRes").innerHTML = j.length ? j.map(function (x, i) { var nm = x.name || x.display_name.split(",")[0]; return "<li><button type='button' data-res='" + i + "'>" + esc(nm) + "<small>" + esc(x.display_name) + "</small></button></li>"; }).join("") : "<li class='fineprint'>Nothing found. Try a street or landmark.</li>";
+      Walk.res = j.map(function (x) { return { name: x.name || x.display_name.split(",")[0], lat: +x.lat, lng: +x.lon }; });
+    } catch (er) { $("walkRes").innerHTML = "<li class='fineprint'>Search failed. Check your connection.</li>"; }
+  });
+  $("walkRes").addEventListener("click", function (e) { var b = e.target.closest("[data-res]"); if (b && Walk.res) beginWalk(Walk.res[+b.dataset.res]); });
+  $("walkOk").addEventListener("click", function () { extendWalk().catch(function (er) { KT.toast(er.message); }); });
+  $("walkArrived").addEventListener("click", function () { endWalk("arrived"); KT.toast("Your circle knows you're safe"); });
+  $("walkCancel").addEventListener("click", function () { KT.askPin(function () { endWalk("cancelled"); KT.toast("Walk cancelled"); }, "Enter your PIN to cancel Walk Me Home", "bg"); });
+  function walkTick() {
+    var w = Walk.w; if (!w) return; var me = KT.last();
+    if (me && metres(me, { lat: w.dest_lat, lng: w.dest_lng }) < 60) { endWalk("arrived"); KT.toast("You've arrived. Your circle has been told."); return; }
+    if (!Walk.warned && Date.now() > Date.parse(w.eta)) { Walk.warned = true; askOk("You're past your Walk Me Home ETA. Your circle is alerted in 10 minutes unless you check in.", "Walk Me Home overdue"); }
+    renderWalk();
+  }
+  setInterval(walkTick, 20000);
+  document.addEventListener("kt:pos", walkTick);
+
+  /* ---------- Places: arrive / leave ---------- */
+  function placeCheck() {
+    var me = KT.last(); if (!me || !B.places.length || isPaused()) return;
+    var st = window.KStore.get("placeState", {}) || {}, changed = false;
+    B.places.forEach(function (p) {
+      var d = metres(me, p), was = st[p.id], acc = Math.min(me.acc || 0, 150);
+      var now = d < p.radius ? "in" : d > p.radius + 60 + acc ? "out" : was;
+      if (now && now !== was) { if (was) B.placeEvent(p, now === "in" ? "arrive" : "leave"); st[p.id] = now; changed = true; }
+    });
+    if (changed) window.KStore.set("placeState", st);
+  }
+  document.addEventListener("kt:pos", placeCheck);
+  function renderPlaces() {
+    $("placeList").innerHTML = B.places.length ? B.places.map(function (p) { return "<li><span>" + (PLACE_ICON[p.kind] || "📍") + " <b>" + esc(p.name) + "</b> <small>· " + p.radius + " m</small></span><button class='x-btn x-btn--small' type='button' data-delplace='" + p.id + "'>Remove</button></li>"; }).join("") : "<li class='fineprint'>No places yet.</li>";
+    renderWalk();
+  }
+  document.addEventListener("click", async function (e) {
+    var a = e.target.closest("[data-addplace]"), d = e.target.closest("[data-delplace]");
+    if (a) {
+      var me = KT.last(); if (!me) { KT.toast("Waiting for your location…"); return; }
+      var kind = a.dataset.addplace, name = { home: "Home", school: "School", work: "Work" }[kind];
+      if (!name) { name = (prompt("Name this place", "Gym") || "").trim(); if (!name) return; }
+      try { await B.addPlace({ name: name, kind: kind, lat: me.lat, lng: me.lng, radius: 150 }); KT.toast(name + " saved"); } catch (er) { KT.toast(er.message); }
+    } else if (d) { try { await B.delPlace(+d.dataset.delplace); } catch (er) { KT.toast(er.message); } }
+  });
+
+  /* ---------- circle side ---------- */
+  function walkOf(m) { var w = B.walks[m.id]; return w && (w.status === "active" || w.status === "overdue") ? w : null; }
+  window.KTwalkText = function (m) { var w = walkOf(m); return w ? (w.status === "overdue" ? "LATE to " : "Walking to ") + (w.dest_name || "home") + " · ETA " + hm(w.eta) + " · " : ""; };
+  function onWalkEv(w, old) {
+    if (w.user_id === B.uid()) { if (w.status === "active" || w.status === "overdue") Walk.w = w; else Walk.w = null; renderWalk(); return; }
+    var m = B.member(w.user_id); if (!m) return; var who = m.name || at(m);
+    if (w.status === "overdue" && (!old || old.status !== "overdue")) showWalkAlert(m, w);
+    else if (w.status === "arrived") KT.toast("✅ " + who + " arrived at " + (w.dest_name || "their destination"));
+    else if (!old || !old.status) KT.toast("🚶 " + who + " started walking to " + (w.dest_name || "home") + ", ETA " + hm(w.eta));
+    if (selId === w.user_id) { var cm = KT.map(); if (cm && !Dir.target) cm.route(walkOf(m) ? w.route : null); }
+  }
+  function showWalkAlert(m, w) {
+    var el = $("theftAlert");
+    el.innerHTML = "<h3>⚠️ " + esc(m.name || at(m)) + " hasn't arrived</h3><p>They were due at " + esc(w.dest_name || "their destination") + " by " + esc(hm(w.eta)) + " and haven't checked in.</p>" +
+      "<div class='x-actions'>" + (m.lat != null ? "<button class='x-btn x-btn--small x-btn--primary' type='button' data-ta='map'>Show route and location</button>" : "") +
+      (m.phone ? "<a class='x-btn x-btn--small' href='tel:" + esc(m.phone) + "'>Call</a>" : "") + "<button class='x-btn x-btn--small' type='button' data-ta='close'>Close</button></div>";
+    el.dataset.uid = m.id; el.hidden = false; vib([600, 200, 600, 200, 600]);
+  }
+  async function showSosAudio(m, path) {
+    var el = $("theftAlert"), u = await B.audioUrl(path);
+    el.innerHTML = "<h3>🎙️ SOS recording from " + esc(m.name || at(m)) + "</h3><p>30 seconds of sound from their phone when they sent a silent SOS.</p>" + (u ? "<audio controls preload='auto' src='" + esc(u) + "' style='width:100%'></audio>" : "<p>Couldn't load the recording.</p>") +
+      "<div class='x-actions'>" + (m.lat != null ? "<button class='x-btn x-btn--small x-btn--primary' type='button' data-ta='map'>Show on map</button>" : "") + (m.phone ? "<a class='x-btn x-btn--small' href='tel:" + esc(m.phone) + "'>Call</a>" : "") + "<button class='x-btn x-btn--small' type='button' data-ta='close'>Close</button></div>";
+    el.dataset.uid = m.id; el.hidden = false;
+  }
+
   /* ================= THEFT PROTECTION =================
      wrong PIN x2 (SOS stop) or 1 wrong PIN on pause / stop-tracking -> front-camera photo + location + battery to the circle,
-     and the "tracked by Kwata" lock screen. SIM changes alert the circle. A phone marked stolen logs its location every minute. */
+     and the "tracked by Blackhalt" lock screen. SIM changes alert the circle. A phone marked stolen logs its location every minute. */
   var Theft = { bad: [], last: {}, trailT: null, deviceId: window.KStore.get("deviceId", null) };
   if (!Theft.deviceId) { Theft.deviceId = "d" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); window.KStore.set("deviceId", Theft.deviceId); }
   function theftOn() { return window.KStore.get("theftOn", true) !== false; }
@@ -3329,7 +3607,7 @@ window.Backend = (function () {
     catch (e) {
       queueTheft({ kind: kind, loc: loc, detail: detail, at: new Date().toISOString() });
       if (kind !== "test") { var nums = sosNumbers(); var N = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.KwataNative;
-        if (nums.length && B.isNative && N) N.sendSms({ numbers: nums, text: "Kwata theft alert: " + (kind === "sim_change" ? "the SIM was changed in " : "someone entered a wrong PIN on ") + (B.me.name || "my") + " phone. " + KT.sosText() }).catch(function () {}); }
+        if (nums.length && B.isNative && N) N.sendSms({ numbers: nums, text: "Blackhalt theft alert: " + (kind === "sim_change" ? "the SIM was changed in " : "someone entered a wrong PIN on ") + (B.me.name || "my") + " phone. " + KT.sosText() }).catch(function () {}); }
       else KT.toast("Couldn't send the test: " + (e.message || e));
     }
   }
@@ -3357,6 +3635,12 @@ window.Backend = (function () {
     }, "Owner? Enter your PIN", "owner");
   });
   if (window.KStore.get("locked", false)) showLock();
+  /* Power button x3 (native screen on/off counter): silent SOS + Blackhalt lock screen */
+  window.KTpowerSOS = function () {
+    if (window.KStore.get("powerSosOn", true) === false) return;
+    showLock();
+    if (!KT.isActive()) KT.emergency({ silent: true, reason: "Power button SOS" });
+  };
 
   /* ---------- stolen mode on this phone: a location every minute ---------- */
   function stolenHere() { var r = B.stolen[B.uid()]; return !!(r && r.active && r.marked_device !== Theft.deviceId); }
@@ -3394,7 +3678,7 @@ window.Backend = (function () {
       if (old && old !== fp && old.split("|")[0] !== "UNKNOWN") triggerTheft("sim_change", { before: old, after: fp, operator: r.operatorName || r.operator || null }, { noLock: true });
     } catch (e) {}
   }
-  $("simAllow").addEventListener("click", function () { var N = window.Capacitor.Plugins.KwataNative; N.requestPhone().then(function () { checkSim(true); }).catch(function () { KT.toast("Without phone permission Kwata can only spot a SIM from a different network"); }); });
+  $("simAllow").addEventListener("click", function () { var N = window.Capacitor.Plugins.KwataNative; N.requestPhone().then(function () { checkSim(true); }).catch(function () { KT.toast("Without phone permission Blackhalt can only spot a SIM from a different network"); }); });
   document.addEventListener("kt:pos", function () { checkSim(false); if (stolenHere() && !Theft.trailT) syncStolenMode(); });
 
   /* ---------- settings card ---------- */
@@ -3429,7 +3713,7 @@ window.Backend = (function () {
   });
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-share-trail]"); if (!b) return;
-    var url = B.trailLink(b.dataset.shareTrail), text = "Kwata stolen-phone timeline (live location log): " + url;
+    var url = B.trailLink(b.dataset.shareTrail), text = "Blackhalt stolen-phone timeline (live location log): " + url;
     if (navigator.share) navigator.share({ title: "Stolen phone timeline", text: text, url: url }).catch(function () {}); else KT.copy(url);
   });
 
@@ -3477,8 +3761,8 @@ window.Backend = (function () {
     var nums = sosNumbers();
     if (!nums.length) { KT.toast("No data and no phone numbers saved. Add numbers in Settings."); return; }
     var go = function () {
-      var who = B.me.name || (B.me.username ? "@" + B.me.username : "A Kwata user");
-      var text = "SOS from " + who + ". " + KT.sosText() + " Battery " + (batt ? Math.round(batt.level * 100) + "%" : "unknown") + ". (Kwata Tracker)";
+      var who = B.me.name || (B.me.username ? "@" + B.me.username : "A Blackhalt user");
+      var text = "SOS from " + who + ". " + KT.sosText() + " Battery " + (batt ? Math.round(batt.level * 100) + "%" : "unknown") + ". (Blackhalt Safety)";
       var N = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.KwataNative;
       var fallback = function () { location.href = "sms:" + nums.join(",") + "?body=" + encodeURIComponent(text); };
       if (B.isNative && N) N.sendSms({ numbers: nums, text: text }).then(function (r) { KT.toast("SOS texted to " + ((r && r.sent) || nums.length) + " people"); }).catch(fallback);
@@ -3504,16 +3788,17 @@ window.Backend = (function () {
   document.addEventListener("kt:sos", async function (e) {
     var p = KT.last();
     if (e.detail.active) { smsSent = false; if (pausedUntil() != null) { window.KStore.set("pausedUntil", null); renderPause(); } }
-    var ok = (navigator.onLine !== false && !B.offline) ? await B.sendSOS(e.detail.active, p ? { lat: p.lat, lng: p.lng, accuracy: p.acc, battery: batt ? Math.round(batt.level * 100) : null } : null) : (B.sendSOS(e.detail.active, null), false);
+    var ok = (navigator.onLine !== false && !B.offline) ? await B.sendSOS(e.detail.active, p ? { lat: p.lat, lng: p.lng, accuracy: p.acc, battery: batt ? Math.round(batt.level * 100) : null } : null, e.detail) : (B.sendSOS(e.detail.active, null), false);
     if (e.detail.active && !ok) sosSms();
+    if (e.detail.active && e.detail.silent) recordSosAudio(ok);
   });
   document.addEventListener("kt:screen", function (e) {
     if (e.detail === "people") renderInvite();
   });
   setInterval(renderMembers, 30000);
 
-  $("madeBy").textContent = "Kwata Tracker · Built by " + COMPANY_NAME + ", a defence technology company under Motswana Intelligence, founded by Thuto Leseane.";
-  renderPause(); renderTheftCard(); setTimeout(function () { checkSim(true); flushTheft(); }, 3000); renderMe(); renderMode(); renderMembers(); renderInvites(); renderAccount(); renderAvPick(); renderSteps();
+  $("madeBy").textContent = "Blackhalt Safety · By " + COMPANY_NAME + ".";
+  renderPause(); renderTheftCard(); renderSafety(); renderPlaces(); setTimeout(function () { checkSim(true); flushTheft(); }, 3000); renderMe(); renderMode(); renderMembers(); renderInvites(); renderAccount(); renderAvPick(); renderSteps();
   if (B.isNative || window.KStore.get("stepsOn", false)) Steps.start(false);
   B.start().then(function () { renderMode(); renderMe(); renderMembers(); checkInvite(); }, function () { renderMode(); checkInvite(); });
 })();

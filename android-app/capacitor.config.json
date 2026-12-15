@@ -1,7 +1,7 @@
 {
   "appId": "com.kwata.tracker",
-  "appName": "Kwata Tracker",
+  "appName": "Blackhalt Safety",
   "webDir": "www",
-  "android": { "backgroundColor": "#000000" },
-  "plugins": { "SplashScreen": { "launchShowDuration": 1500, "backgroundColor": "#000000", "showSpinner": false } }
+  "android": { "backgroundColor": "#0A0A0A" },
+  "plugins": { "SplashScreen": { "launchShowDuration": 1500, "backgroundColor": "#0A0A0A", "showSpinner": false } }
 }

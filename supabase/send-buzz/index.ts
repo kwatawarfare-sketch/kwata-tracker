@@ -1,4 +1,4 @@
-// Kwata Tracker: push an "I love you" alert to everyone who gets a Buzz.
+// Blackhalt Family Safety: push an "I love you" alert to everyone who gets a Buzz.
 // Triggered by Database Webhooks on INSERT into public.buzzes and public.theft_events.
 // Secret needed: FCM_SERVICE_ACCOUNT (the Firebase service account JSON).
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -55,7 +55,7 @@ const THEFT_TEXT: Record<string, string> = {
   wrong_pin: "Wrong PIN entered on WHO's phone. It may be stolen.",
   stop_attempt: "Someone tried to stop location sharing on WHO's phone.",
   sim_change: "The SIM card in WHO's phone was changed.",
-  marked_stolen: "WHO's phone was marked stolen. Kwata is logging its location every minute.",
+  marked_stolen: "WHO's phone was marked stolen. Blackhalt is logging its location every minute.",
   recovered: "WHO's phone was marked recovered.",
   test: "Test theft alert from WHO. Everything works.",
 };
@@ -98,7 +98,16 @@ async function push(sb: any, sa: any, access: string, userIds: string[], title: 
   return sent;
 }
 
+function secretKey(): string {
+  // Prefer the new sb_secret_ keys (auto-injected), fall back to the legacy service_role JWT.
+  try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); const v = k["kwata_functions"] || k["default"] || Object.values(k)[0]; if (v) return String(v); } catch (_) {}
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+}
+function sameStr(a: string, b: string) { if (!a || !b || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
+
 Deno.serve(async (req) => {
+  const hook = Deno.env.get("KWATA_HOOK_SECRET") || "";
+  if (!sameStr(req.headers.get("x-kwata-hook") || "", hook)) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
   try {
     const body = await req.json().catch(() => ({}));
     const rec = body.record;
@@ -106,7 +115,49 @@ Deno.serve(async (req) => {
     const raw = Deno.env.get("FCM_SERVICE_ACCOUNT");
     if (!raw) return json({ error: "FCM_SERVICE_ACCOUNT secret missing" }, 500);
     const sa = parseSA(raw);
-    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, secretKey(), { auth: { persistSession: false } });
+
+    const circleOf = async (uid: string) => ((await sb.from("circle_members").select("member_id").eq("owner_id", uid)).data || []).map((r: any) => r.member_id);
+    const nameOf = async (uid: string) => { const { data: p } = await sb.from("profiles").select("username,name").eq("id", uid).maybeSingle(); return (p && (p.name || (p.username ? "@" + p.username : ""))) || "Someone"; };
+    const hhmm = (t: string) => new Date(t).toLocaleTimeString("en-GB", { timeZone: "Africa/Gaborone", hour: "2-digit", minute: "2-digit" });
+
+    if (table === "sos_events") {
+      if (!rec || !rec.user_id) return json({ error: "no sos record" }, 400);
+      if (body.type === "INSERT" && !rec.active) return json({ sent: 0 });
+      const who = await nameOf(rec.user_id);
+      const where = rec.lat != null ? ` Location ${Number(rec.lat).toFixed(5)}, ${Number(rec.lng).toFixed(5)}.` : "";
+      const isAudio = body.type === "UPDATE";
+      if (isAudio && !rec.audio_path) return json({ sent: 0 });
+      const access = await googleToken(sa);
+      const sent = await push(sb, sa, access, await circleOf(rec.user_id), isAudio ? "🎙️ SOS recording from " + who : "🚨 " + who + " sent an SOS",
+        isAudio ? "A 30-second recording from " + who + "'s phone is ready. Open Blackhalt to listen." : (rec.reason ? rec.reason + ". " : "") + "Open Blackhalt to see where they are." + where,
+        { type: "sos", user_id: String(rec.user_id) }, "kwata_sos");
+      return json({ sent });
+    }
+
+    if (table === "walks") {
+      if (!rec || !rec.user_id) return json({ error: "no walk record" }, 400);
+      const old = body.old_record;
+      if (old && old.status === rec.status) return json({ sent: 0 });
+      const who = await nameOf(rec.user_id), dest = rec.dest_name || "their destination";
+      let title = "", text = "", ch = "kwata_buzz";
+      if (body.type === "INSERT") { title = "🚶 " + who + " is walking home"; text = who + " started Walk Me Home to " + dest + ". ETA " + hhmm(rec.eta) + "."; }
+      else if (rec.status === "arrived") { title = "✅ " + who + " arrived"; text = who + " arrived safely at " + dest + "."; }
+      else if (rec.status === "overdue") { title = "⚠️ " + who + " hasn't arrived"; text = who + " was due at " + dest + " by " + hhmm(rec.eta) + " and hasn't checked in. Open Blackhalt to see their last location."; ch = "kwata_sos"; }
+      else return json({ sent: 0 });
+      const access = await googleToken(sa);
+      const sent = await push(sb, sa, access, await circleOf(rec.user_id), title, text, { type: "walk", status: String(rec.status), user_id: String(rec.user_id) }, ch);
+      return json({ sent });
+    }
+
+    if (table === "place_events") {
+      if (!rec || !rec.user_id) return json({ error: "no place record" }, 400);
+      const who = await nameOf(rec.user_id);
+      const access = await googleToken(sa);
+      const sent = await push(sb, sa, access, await circleOf(rec.user_id), rec.kind === "arrive" ? "📍 " + who + " arrived at " + rec.place_name : "📍 " + who + " left " + rec.place_name,
+        hhmm(rec.created_at), { type: "place", user_id: String(rec.user_id) }, "kwata_buzz");
+      return json({ sent });
+    }
 
     if (table === "theft_events") {
       if (!rec || !rec.user_id) return json({ error: "no theft record" }, 400);
@@ -118,7 +169,7 @@ Deno.serve(async (req) => {
       const where = rec.lat != null ? ` Last location ${Number(rec.lat).toFixed(5)}, ${Number(rec.lng).toFixed(5)}.` : "";
       const bat = rec.battery != null ? ` Battery ${rec.battery}%.` : "";
       const access = await googleToken(sa);
-      const sent = await push(sb, sa, access, ids, rec.kind === "recovered" ? "Kwata: phone recovered" : "⚠️ Kwata theft alert", text + where + bat,
+      const sent = await push(sb, sa, access, ids, rec.kind === "recovered" ? "Blackhalt: phone recovered" : "⚠️ Blackhalt theft alert", text + where + bat,
         { type: "theft", kind: String(rec.kind), user_id: String(rec.user_id) }, "kwata_sos");
       return json({ sent });
     }
