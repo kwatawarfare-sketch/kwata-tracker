@@ -65,8 +65,16 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
-        <service android:name=".SosGuardService" android:exported="false" android:foregroundServiceType="microphone|specialUse">
+        <service android:name=".SosGuardService" android:exported="false" android:foregroundServiceType="location|microphone|specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Personal safety: listens for the power-button SOS gesture and sends an emergency alert" />
+        </service>
+        <!-- invisible screen used by the widget, notification SOS button and Quick Settings tile; works on the lock screen -->
+        <activity android:name=".SosTriggerActivity" android:exported="false" android:excludeFromRecents="true" android:noHistory="true"
+            android:taskAffinity="com.kwata.tracker.sos" android:showWhenLocked="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <service android:name=".SosTileService" android:exported="true" android:label="Blackhalt SOS" android:icon="@drawable/ic_shortcut_sos"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="false" />
         </service>
         <receiver android:name=".GuardBootReceiver" android:exported="true">
             <intent-filter>
@@ -103,6 +111,7 @@
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />

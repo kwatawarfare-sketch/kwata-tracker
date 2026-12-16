@@ -9,7 +9,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.widget.RemoteViews;
 
-/** Home-screen SOS button. One tap opens Kwata Tracker straight into the SOS countdown. */
+/** Home-screen SOS button. One tap sends an SOS to your circle. */
 public class SosWidget extends AppWidgetProvider {
 
     @Override
@@ -22,11 +22,9 @@ public class SosWidget extends AppWidgetProvider {
     }
 
     static PendingIntent sosIntent(Context context) {
-        Intent i = new Intent(context, MainActivity.class);
-        i.setAction(MainActivity.ACTION_SOS);
-        i.setData(Uri.parse("kwata://sos"));
-        i.putExtra(MainActivity.EXTRA_SOS, true);
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        // Fires the native SOS straight away, no app screen in between.
+        Intent i = new Intent(context, SosTriggerActivity.class).putExtra("source", "widget");
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_HISTORY | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
         return PendingIntent.getActivity(context, 7101, i, flags);

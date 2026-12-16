@@ -461,6 +461,19 @@
       .kt-ok .x-btn { max-width: 340px; } .kt-ok__yes { background: #30d158; color: #04210f; border: 0; font-weight: 800; min-height: 58px; font-size: 18px; }
       .kt-lock { position: fixed; inset: 0; z-index: 105; display: grid; place-items: center; padding: calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px); background: radial-gradient(120% 80% at 50% 0%, #3a0d0d, #0b0b0f 70%); color: #fff; text-align: center; }
       .kt-lock[hidden] { display: none; }
+      .kt-setup { position: fixed; inset: 0; z-index: 104; overflow-y: auto; padding: calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 24px); background: #0A0A0A; color: #F0EEE8; }
+      .kt-setup[hidden] { display: none; }
+      .kt-setup__in { max-width: 460px; margin: 0 auto; display: grid; gap: 12px; }
+      .kt-setup h2 { margin: 4px 0 0; font: 800 26px/1.15 var(--sans); letter-spacing: -0.02em; }
+      .kt-setup > .kt-setup__in > p { margin: 0; color: rgb(240 238 232 / 0.72); font-size: 15px; line-height: 1.45; }
+      .kt-step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; padding: 14px; border-radius: 16px; background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.1); }
+      .kt-step__dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgb(240 238 232 / 0.35); display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+      .kt-step.is-done .kt-step__dot { background: #F0EEE8; color: #0A0A0A; border-color: #F0EEE8; }
+      .kt-step b { display: block; font-size: 15px; }
+      .kt-step p { margin: 3px 0 8px; font-size: 13.5px; line-height: 1.4; color: rgb(240 238 232 / 0.7); }
+      .kt-step .x-btn { background: rgb(255 255 255 / 0.12); color: #F0EEE8; border: 1px solid rgb(255 255 255 / 0.2); }
+      .kt-step.is-done .x-btn { opacity: 0.6; }
+      .kt-setup__done { background: #F0EEE8 !important; color: #0A0A0A !important; font-weight: 800; }
       .kt-lock__in { max-width: 360px; display: grid; gap: 14px; justify-items: center; }
       .kt-lock__shield { width: 84px; height: 84px; color: #ff453a; filter: drop-shadow(0 0 24px rgb(255 69 58 / 0.55)); animation: kt-pulse 1.6s ease-in-out infinite; }
       .kt-lock h2 { margin: 0; font: 800 26px/1.15 var(--sans); letter-spacing: -0.02em; }
@@ -796,6 +809,8 @@
             <div class="kt-switchrow"><div><b>Fall and crash detection</b><p class="fineprint" style="margin:2px 0 0">A hard fall or crash asks "Are you OK?". No answer in 30 seconds sends an SOS.</p></div><button class="kt-switch" id="fallToggle" type="button" role="switch" aria-checked="true" aria-label="Fall and crash detection"><i></i></button></div>
             <div class="kt-switchrow" style="margin-top:12px"><div><b>Power button SOS</b><p class="fineprint" style="margin:2px 0 0">Press the power button 3 times quickly, even with the phone locked. Blackhalt sends a silent SOS, records sound and sends it to your circle until you stop it with your PIN.</p></div><button class="kt-switch" id="powerToggle" type="button" role="switch" aria-checked="true" aria-label="Power button SOS"><i></i></button></div>
             <div class="kt-switchrow" style="margin-top:12px"><div><b>Hidden SOS</b><p class="fineprint" style="margin:2px 0 0">Shake the phone hard 4 times, or press volume down 5 times fast while Blackhalt is open. It sends a silent SOS and records 30 seconds of sound for your circle.</p></div><button class="kt-switch" id="shakeToggle" type="button" role="switch" aria-checked="false" aria-label="Hidden SOS"><i></i></button></div>
+            <div class="kt-switchrow" style="margin-top:12px" id="armedRow"><div><b>Armed mode: shake to SOS</b><p class="fineprint" style="margin:2px 0 0">For walking alone or a risky trip. Shake the phone hard 3 times within 3 seconds, even locked or with Blackhalt closed. You get 5 seconds to cancel from the notification, then your circle gets a full SOS.</p></div><button class="kt-switch" id="armedToggle" type="button" role="switch" aria-checked="false" aria-label="Armed mode"><i></i></button></div>
+            <div class="x-actions" style="margin-top:12px"><button class="x-btn x-btn--small" type="button" id="setupOpen">Set up instant SOS</button></div>
           </div>
           <div class="x-card" id="theftCard">
             <div class="kt-switchrow"><div><h2 style="margin:0">Theft protection</h2><p style="margin:4px 0 0">A wrong PIN, or someone trying to stop sharing, snaps a front-camera photo and sends it to your circle with your location and battery.</p></div>
@@ -861,6 +876,17 @@
     </div>
 
     <!-- iOS passcode keypad -->
+    <div class="kt-setup" id="setupModal" role="dialog" aria-modal="true" aria-labelledby="setupTitle" hidden>
+      <div class="kt-setup__in">
+        <h2 id="setupTitle">Set up instant SOS</h2>
+        <p>Do these once so an SOS goes out the second you press power 3 times, with or without internet. Come back here any time from Settings.</p>
+        <div class="kt-step" data-step="perms"><span class="kt-step__dot">1</span><div><b>Allow SMS, location, microphone and notifications</b><p>SMS texts your circle with no data. Location set to "Allow all the time". The microphone records sound for your circle.</p><button class="x-btn x-btn--small" type="button" data-setup="perms">Allow</button> <button class="x-btn x-btn--small" type="button" data-setup="bgloc">Location: all the time</button></div></div>
+        <div class="kt-step" data-step="battery"><span class="kt-step__dot">2</span><div><b>Battery: Unrestricted</b><p>Open Blackhalt's app info, tap Battery and choose Unrestricted.</p><button class="x-btn x-btn--small" type="button" data-setup="battery">Open app battery</button></div></div>
+        <div class="kt-step" data-step="sleep"><span class="kt-step__dot">3</span><div><b>Never sleeping apps</b><p>Settings → Battery → Background usage limits → Never sleeping apps → add Blackhalt. Also turn off "Put unused apps to sleep".</p><button class="x-btn x-btn--small" type="button" data-setup="sleep">Open battery settings</button> <button class="x-btn x-btn--small" type="button" data-setup="sleepok">Done</button></div></div>
+        <div class="kt-step" data-step="sidekey"><span class="kt-step__dot">4</span><div><b>Turn off Samsung's side button shortcuts</b><p>Settings → Advanced features → Side button → turn off Double press (it opens the camera). Then Settings → Safety and emergency → Emergency SOS → turn it off, so Samsung doesn't take the presses.</p><button class="x-btn x-btn--small" type="button" data-setup="sidekey">Open settings</button> <button class="x-btn x-btn--small" type="button" data-setup="sidekeyok">Done</button></div></div>
+        <button class="x-btn x-btn--wide kt-setup__done" type="button" id="setupDone">Finish</button>
+      </div>
+    </div>
     <div class="kt-lock" id="theftLock" role="dialog" aria-modal="true" aria-labelledby="lockTitle" hidden>
       <div class="kt-lock__in">
         <svg class="kt-lock__shield" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.6 8 11 4.6-1.4 8-6 8-11V5l-8-3zm0 6a2 2 0 0 1 2 2v1h.5a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5h.5v-1a2 2 0 0 1 2-2zm0 1a1 1 0 0 0-1 1v1h2v-1a1 1 0 0 0-1-1z"/></svg>
@@ -3423,7 +3449,7 @@ window.Backend = (function () {
   var Shake = { peaks: [], above: false };
   function shakeOn() { return window.KStore.get("shakeOn", false) === true; }
   function shakeFeed(g, now) {
-    if (!shakeOn() || KT.isActive()) return;
+    if (!shakeOn() || KT.isActive() || (armedOn() && nativeGuard())) return;
     if (g > 30 && !Shake.above) { Shake.above = true; Shake.peaks.push(now); Shake.peaks = Shake.peaks.filter(function (t) { return now - t < 2500; }); if (Shake.peaks.length >= 4) { Shake.peaks = []; silentSOS("Hidden SOS (shake)"); } }
     else if (g < 18) Shake.above = false;
   }
@@ -3448,7 +3474,7 @@ window.Backend = (function () {
     var sess = guardSess, uid = sess && sess.user ? sess.user.id : "";
     var on = window.KStore.get("powerSosOn", true) !== false;
     var who = (B.me && (B.me.name || (B.me.username ? "@" + B.me.username : ""))) || "A Blackhalt user";
-    try { N.guardSession({ url: SUPABASE_URL, key: SUPABASE_ANON_KEY, uid: uid, name: who, sms_numbers: sosNumbers().join(","), presses: window.KStore.get("sosPresses", 3), powerOn: on }); } catch (e) {}
+    try { N.guardSession({ url: SUPABASE_URL, key: SUPABASE_ANON_KEY, uid: uid, name: who, sms_numbers: sosNumbers().join(","), presses: window.KStore.get("sosPresses", 3), powerOn: on, armed: armedOn() }); } catch (e) {}
     if (!sess || !uid) return;
     try {
       var st = await N.guardStatus();
@@ -3458,7 +3484,7 @@ window.Backend = (function () {
         var j = await r.json(); if (j && j.secret) await N.guardSession({ secret: j.secret, uid: j.uid }); keyBusy = false;
       }
     } catch (e) { keyBusy = false; }
-    if (on && !guardAsked && document.visibilityState === "visible") { guardAsked = true; startGuard(false); }
+    if (on && !guardAsked && document.visibilityState === "visible") { guardAsked = true; startGuard(false); setTimeout(maybeFirstRunSetup, 1500); }
   }
   setInterval(syncGuard, 60000);
   async function startGuard(loud) {
@@ -3472,7 +3498,44 @@ window.Backend = (function () {
       if (st && st.batteryFree === false && !window.KStore.get("askedBattery", false)) { window.KStore.set("askedBattery", true); N.ignoreBattery().catch(function () {}); }
     } catch (e) {}
   }
-  function renderSafety() { $("powerToggle").setAttribute("aria-checked", String(window.KStore.get("powerSosOn", true) !== false)); $("fallToggle").setAttribute("aria-checked", String(fallOn())); $("shakeToggle").setAttribute("aria-checked", String(shakeOn())); }
+  function renderSafety() { $("powerToggle").setAttribute("aria-checked", String(window.KStore.get("powerSosOn", true) !== false)); $("fallToggle").setAttribute("aria-checked", String(fallOn())); $("shakeToggle").setAttribute("aria-checked", String(shakeOn())); $("armedToggle").setAttribute("aria-checked", String(armedOn())); $("armedRow").hidden = !nativeGuard(); }
+  /* ---------- Armed mode (native shake to SOS, 5 s cancellable countdown) ---------- */
+  function armedOn() { return window.KStore.get("armedOn", false) === true; }
+  function setArmed(on) { window.KStore.set("armedOn", on); renderSafety(); var N = nativeGuard(); if (N && N.guardArm) N.guardArm({ armed: on }).catch(function () {}); if (on) startGuard(false); KT.toast(on ? "Armed: shake hard 3 times to send an SOS" : "Armed mode off"); }
+  $("armedToggle").addEventListener("click", function () {
+    if (armedOn()) { KT.askPin(function () { setArmed(false); }, "Enter your PIN to turn off Armed mode", "bg"); return; }
+    setArmed(true);
+  });
+  /* ---------- first-run setup for instant SOS ---------- */
+  var Setup = { st: {} };
+  async function setupRefresh() {
+    var N = nativeGuard(); if (!N || !N.setupStatus) return;
+    try { Setup.st = await N.setupStatus(); } catch (e) { Setup.st = {}; }
+    var s = Setup.st, d = {
+      perms: s.sms && s.fine && s.mic && s.notif && s.background,
+      battery: s.battery,
+      sleep: window.KStore.get("setupSleep", false) === true,
+      sidekey: window.KStore.get("setupSidekey", false) === true
+    };
+    Object.keys(d).forEach(function (k) { var el = document.querySelector('[data-step="' + k + '"]'); if (el) el.classList.toggle("is-done", !!d[k]); });
+  }
+  function openSetup() { if (!nativeGuard()) { KT.toast("Instant SOS setup is for the Android app"); return; } $("setupModal").hidden = false; setupRefresh(); }
+  window.KTopenSetup = openSetup;
+  $("setupOpen").addEventListener("click", openSetup);
+  $("setupDone").addEventListener("click", function () { window.KStore.set("setupDone19", true); $("setupModal").hidden = true; startGuard(false); });
+  $("setupModal").addEventListener("click", async function (e) {
+    var b = e.target.closest("[data-setup]"); if (!b) return; var N = nativeGuard(); if (!N) return; var w = b.getAttribute("data-setup");
+    try {
+      if (w === "perms") { await N.setupRequest({ what: "perms" }); await startGuard(false); }
+      else if (w === "bgloc") await N.requestBackground();
+      else if (w === "sleepok") window.KStore.set("setupSleep", true);
+      else if (w === "sidekeyok") window.KStore.set("setupSidekey", true);
+      else await N.setupRequest({ what: w });
+    } catch (err) {}
+    setTimeout(setupRefresh, 400);
+  });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && !$("setupModal").hidden) setupRefresh(); });
+  function maybeFirstRunSetup() { if (nativeGuard() && nativeGuard().setupStatus && !window.KStore.get("setupDone19", false) && B.uid && B.uid()) openSetup(); }
   async function recordSosAudio(online) {
     try {
       if (!window.MediaRecorder || !navigator.mediaDevices) return;
@@ -3683,7 +3746,6 @@ window.Backend = (function () {
   /* Power button x3 (native screen on/off counter): silent SOS + Blackhalt lock screen */
   /* the native protection service already created the SOS row (and is recording); show it here */
   window.KTnativeSOS = function (id) {
-    if (window.KStore.get("powerSosOn", true) === false) return;
     if (!KT.isActive()) KT.emergency({ silent: true, reason: "Power button SOS", existingId: id }); else B.sosId = B.sosId || id;
   };
   window.KTpowerSOS = function () {

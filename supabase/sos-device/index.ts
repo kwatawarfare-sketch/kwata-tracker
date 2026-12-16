@@ -41,7 +41,13 @@ Deno.serve(async (req) => {
       const b = await req.json().catch(() => ({}));
       const late = b.pressed_at && Date.now() - Number(b.pressed_at) > 90000;
       const reason = (b.reason || "Power button SOS") + (late ? ` (pressed at ${new Date(Number(b.pressed_at)).toLocaleTimeString("en-GB", { timeZone: "Africa/Gaborone", hour: "2-digit", minute: "2-digit" })}, sent when the phone got signal)` : "");
-      const r = await sb.from("sos_events").insert({ user_id: uid, active: true, silent: true, reason, lat: num(b.lat), lng: num(b.lng) }).select("id").single();
+      const cid = typeof b.client_id === "string" && /^[0-9a-f-]{36}$/i.test(b.client_id) ? b.client_id : null;
+      if (cid) { // same phone event id = same SOS: a retry never raises a second alert
+        const ex = await sb.from("sos_events").select("id,user_id").eq("client_id", cid).maybeSingle();
+        if (ex.data) return ex.data.user_id === uid ? json({ id: ex.data.id, dup: true }) : json({ error: "not yours" }, 403);
+      }
+      let r = await sb.from("sos_events").insert({ user_id: uid, active: true, silent: true, reason, lat: num(b.lat), lng: num(b.lng), client_id: cid }).select("id").single();
+      if (r.error && cid && /duplicate|unique/i.test(r.error.message)) { const ex = await sb.from("sos_events").select("id").eq("client_id", cid).eq("user_id", uid).maybeSingle(); if (ex.data) return json({ id: ex.data.id, dup: true }); }
       if (r.error) return json({ error: r.error.message }, 500);
       if (num(b.lat) != null) await sb.from("locations").upsert({ user_id: uid, lat: num(b.lat), lng: num(b.lng), accuracy: num(b.acc), updated_at: new Date().toISOString() }).then(() => {}, () => {});
       return json({ id: r.data.id });

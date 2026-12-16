@@ -37,7 +37,9 @@ import java.util.ArrayList;
         @Permission(alias = "sms", strings = { Manifest.permission.SEND_SMS }),
         @Permission(alias = "bg", strings = { Manifest.permission.ACCESS_BACKGROUND_LOCATION }),
         @Permission(alias = "phone", strings = { Manifest.permission.READ_PHONE_STATE }),
-        @Permission(alias = "mic", strings = { Manifest.permission.RECORD_AUDIO })
+        @Permission(alias = "mic", strings = { Manifest.permission.RECORD_AUDIO }),
+        @Permission(alias = "loc", strings = { Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION }),
+        @Permission(alias = "notif", strings = { "android.permission.POST_NOTIFICATIONS" })
     }
 )
 public class KwataNativePlugin extends Plugin {
@@ -181,7 +183,11 @@ public class KwataNativePlugin extends Plugin {
         for (String k : new String[] { "url", "key", "uid", "secret", "name", "sms_numbers" }) { String v = call.getString(k); if (v != null) e.putString(k, v); }
         if (call.hasOption("presses")) e.putInt("presses", call.getInt("presses", 3));
         if (call.hasOption("powerOn")) e.putBoolean("power_on", Boolean.TRUE.equals(call.getBoolean("powerOn")));
-        e.apply(); call.resolve();
+        boolean armedChanged = false;
+        if (call.hasOption("armed")) { boolean a = Boolean.TRUE.equals(call.getBoolean("armed")); armedChanged = a != SosGuardService.prefs(getContext()).getBoolean("armed", false); e.putBoolean("armed", a); }
+        e.apply();
+        if (armedChanged && SosGuardService.running()) try { getContext().startService(new Intent(getContext(), SosGuardService.class).setAction("armed")); } catch (Exception ex) {}
+        call.resolve();
     }
 
     @PluginMethod
@@ -242,4 +248,62 @@ public class KwataNativePlugin extends Plugin {
         if (SosGuardService.running()) try { getContext().startService(new Intent(getContext(), SosGuardService.class).setAction("audio_stop")); } catch (Exception e) {}
         call.resolve();
     }
+
+    /* ---------- 1.9.0: native SOS bridge + first-run setup ---------- */
+    @PluginMethod
+    public void guardArm(PluginCall call) {
+        SosGuardService.prefs(getContext()).edit().putBoolean("armed", Boolean.TRUE.equals(call.getBoolean("armed", false))).apply();
+        if (SosGuardService.running()) try { getContext().startService(new Intent(getContext(), SosGuardService.class).setAction("armed")); } catch (Exception e) {}
+        call.resolve();
+    }
+
+    /** Fires the native SOS engine (SMS first, then server) exactly like the power button would. */
+    @PluginMethod
+    public void guardFire(PluginCall call) {
+        try { ContextCompat.startForegroundService(getContext(), new Intent(getContext(), SosGuardService.class).setAction("fire").putExtra("source", call.getString("source", "app"))); call.resolve(); }
+        catch (Exception e) { call.reject("could not start SOS: " + e.getMessage()); }
+    }
+
+    @PluginMethod
+    public void setupStatus(PluginCall call) {
+        Context c = getContext();
+        JSObject r = new JSObject();
+        r.put("sms", granted(Manifest.permission.SEND_SMS));
+        r.put("fine", granted(Manifest.permission.ACCESS_FINE_LOCATION));
+        r.put("background", Build.VERSION.SDK_INT < 29 ? granted(Manifest.permission.ACCESS_FINE_LOCATION) : granted(Manifest.permission.ACCESS_BACKGROUND_LOCATION));
+        r.put("mic", granted(Manifest.permission.RECORD_AUDIO));
+        r.put("notif", Build.VERSION.SDK_INT < 33 || granted("android.permission.POST_NOTIFICATIONS"));
+        PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+        r.put("battery", Build.VERSION.SDK_INT < 23 || (pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName())));
+        r.put("running", SosGuardService.running());
+        r.put("armed", SosGuardService.prefs(c).getBoolean("armed", false));
+        r.put("samsung", "samsung".equalsIgnoreCase(Build.MANUFACTURER));
+        call.resolve(r);
+    }
+
+    private boolean granted(String perm) { return ContextCompat.checkSelfPermission(getContext(), perm) == PackageManager.PERMISSION_GRANTED; }
+
+    @PluginMethod
+    public void setupRequest(PluginCall call) {
+        String w = call.getString("what", "");
+        if ("perms".equals(w)) {
+            java.util.List<String> need = new java.util.ArrayList<>();
+            for (String a : new String[] { "sms", "loc", "mic", "notif" }) if (getPermissionState(a) != PermissionState.GRANTED) need.add(a);
+            if (need.isEmpty()) { call.resolve(); return; }
+            requestPermissionForAliases(need.toArray(new String[0]), call, "setupPermsCallback");
+            return;
+        }
+        try {
+            Intent i;
+            if ("battery".equals(w)) i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getContext().getPackageName(), null));
+            else if ("sleep".equals(w)) { i = new Intent("android.settings.BATTERY_SAVER_SETTINGS"); if (i.resolveActivity(getContext().getPackageManager()) == null) i = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS); }
+            else i = new Intent(Settings.ACTION_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+        } catch (Exception e) { try { Intent i = new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); getContext().startActivity(i); } catch (Exception ignored) {} }
+        call.resolve();
+    }
+
+    @PermissionCallback
+    private void setupPermsCallback(PluginCall call) { call.resolve(); }
 }
